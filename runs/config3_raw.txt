@@ -1,0 +1,84 @@
+RECTANGULAR WAVEGUIDE ANALYSER  (air-filled, perfect conductor)
+
+Enter  a(mm)  b(mm)  f(GHz)  m_max  n_max
+(example: 22.86 10.16 10 3 3): 
+========================================================================
+ INPUT
+========================================================================
+  Guide size : a = 22.86 mm,  b = 10.16 mm
+  Frequency  : f = 10 GHz
+  Limits     : m up to 3,  n up to 3
+
+========================================================================
+ A. GENERATED MODES (before sorting)
+========================================================================
+  TE modes: 15    TM modes: 9    Total: 24
+
+  TE01     TE02     TE03     TE10     TE11     TM11     TE12     TM12     
+  TE13     TM13     TE20     TE21     TM21     TE22     TM22     TE23     
+  TM23     TE30     TE31     TM31     TE32     TM32     TE33     TM33     
+
+========================================================================
+ B. MODES SORTED BY CUTOFF FREQUENCY  (status at f = 10 GHz)
+========================================================================
+  Mode        fc (GHz)    Status
+  ------------------------------------
+  TE10          6.5571    Propagating
+  TE20         13.1143    Evanescent
+  TE01         14.7536    Evanescent
+  TE11         16.1451    Evanescent
+  TM11         16.1451    Evanescent
+  TE30         19.6714    Evanescent
+  TE21         19.7396    Evanescent
+  TM21         19.7396    Evanescent
+  TE31         24.5893    Evanescent
+  TM31         24.5893    Evanescent
+  TE02         29.5071    Evanescent
+  TE12         30.2269    Evanescent
+  TM12         30.2269    Evanescent
+  TE22         32.2902    Evanescent
+  TM22         32.2902    Evanescent
+  TE32         35.4632    Evanescent
+  TM32         35.4632    Evanescent
+  TE03         44.2607    Evanescent
+  TE13         44.7438    Evanescent
+  TM13         44.7438    Evanescent
+  TE23         46.1627    Evanescent
+  TM23         46.1627    Evanescent
+  TE33         48.4353    Evanescent
+  TM33         48.4353    Evanescent
+
+  Dominant mode (lowest cutoff): TE10
+  First five modes             : TE10 TE20 TE01 TE11 TM11
+
+  Modes with identical / nearly identical cutoff (within 1 MHz):
+    TE11, TM11  ->  fc = 16.1451 GHz  (identical)
+    TE21, TM21  ->  fc = 19.7396 GHz  (identical)
+    TE31, TM31  ->  fc = 24.5893 GHz  (identical)
+    TE12, TM12  ->  fc = 30.2269 GHz  (identical)
+    TE22, TM22  ->  fc = 32.2902 GHz  (identical)
+    TE32, TM32  ->  fc = 35.4632 GHz  (identical)
+    TE13, TM13  ->  fc = 44.7438 GHz  (identical)
+    TE23, TM23  ->  fc = 46.1627 GHz  (identical)
+    TE33, TM33  ->  fc = 48.4353 GHz  (identical)
+
+========================================================================
+ C. PROPAGATION PARAMETERS  (propagating modes only)
+========================================================================
+  Mode       fc(GHz)  beta(rad/m)  vp(1e8 m/s)  vg(1e8 m/s)  Z_TE(ohm)  Z_TM(ohm)
+  -------------------------------------------------------------------------------
+  TE10        6.5571       158.24       3.9707       2.2635     498.97          -
+
+  Propagating modes: 1 of 24   (others are Evanescent / At cutoff)
+  Highest phase velocity and lowest group velocity: TE10
+
+========================================================================
+ D. SEARCH MENU
+========================================================================
+
+  1  Find a mode by name
+  2  Modes with cutoff below a frequency
+  3  Modes with cutoff inside a range
+  4  Propagating modes at another frequency
+  0  Exit
+  Choice: 

@@ -1,0 +1,155 @@
+RECTANGULAR WAVEGUIDE ANALYSER  (air-filled, perfect conductor)
+
+Enter  a(mm)  b(mm)  f(GHz)  m_max  n_max
+(example: 22.86 10.16 10 3 3): 
+========================================================================
+ INPUT
+========================================================================
+  Guide size : a = 22.86 mm,  b = 10.16 mm
+  Frequency  : f = 15 GHz
+  Limits     : m up to 3,  n up to 3
+
+========================================================================
+ A. GENERATED MODES (before sorting)
+========================================================================
+  TE modes: 15    TM modes: 9    Total: 24
+
+  TE01     TE02     TE03     TE10     TE11     TM11     TE12     TM12     
+  TE13     TM13     TE20     TE21     TM21     TE22     TM22     TE23     
+  TM23     TE30     TE31     TM31     TE32     TM32     TE33     TM33     
+
+========================================================================
+ B. MODES SORTED BY CUTOFF FREQUENCY  (status at f = 15 GHz)
+========================================================================
+  Mode        fc (GHz)    Status
+  ------------------------------------
+  TE10          6.5571    Propagating
+  TE20         13.1143    Propagating
+  TE01         14.7536    Propagating
+  TE11         16.1451    Evanescent
+  TM11         16.1451    Evanescent
+  TE30         19.6714    Evanescent
+  TE21         19.7396    Evanescent
+  TM21         19.7396    Evanescent
+  TE31         24.5893    Evanescent
+  TM31         24.5893    Evanescent
+  TE02         29.5071    Evanescent
+  TE12         30.2269    Evanescent
+  TM12         30.2269    Evanescent
+  TE22         32.2902    Evanescent
+  TM22         32.2902    Evanescent
+  TE32         35.4632    Evanescent
+  TM32         35.4632    Evanescent
+  TE03         44.2607    Evanescent
+  TE13         44.7438    Evanescent
+  TM13         44.7438    Evanescent
+  TE23         46.1627    Evanescent
+  TM23         46.1627    Evanescent
+  TE33         48.4353    Evanescent
+  TM33         48.4353    Evanescent
+
+  Dominant mode (lowest cutoff): TE10
+  First five modes             : TE10 TE20 TE01 TE11 TM11
+
+  Modes with identical / nearly identical cutoff (within 1 MHz):
+    TE11, TM11  ->  fc = 16.1451 GHz  (identical)
+    TE21, TM21  ->  fc = 19.7396 GHz  (identical)
+    TE31, TM31  ->  fc = 24.5893 GHz  (identical)
+    TE12, TM12  ->  fc = 30.2269 GHz  (identical)
+    TE22, TM22  ->  fc = 32.2902 GHz  (identical)
+    TE32, TM32  ->  fc = 35.4632 GHz  (identical)
+    TE13, TM13  ->  fc = 44.7438 GHz  (identical)
+    TE23, TM23  ->  fc = 46.1627 GHz  (identical)
+    TE33, TM33  ->  fc = 48.4353 GHz  (identical)
+
+========================================================================
+ C. PROPAGATION PARAMETERS  (propagating modes only)
+========================================================================
+  Mode       fc(GHz)  beta(rad/m)  vp(1e8 m/s)  vg(1e8 m/s)  Z_TE(ohm)  Z_TM(ohm)
+  -------------------------------------------------------------------------------
+  TE10        6.5571       282.75       3.3333       2.6963     418.87          -
+  TE20       13.1143       152.60       6.1760       1.4552     776.10          -
+  TE01       14.7536        56.75      16.6070       0.5412    2086.90          -
+
+  Propagating modes: 3 of 24   (others are Evanescent / At cutoff)
+  Highest phase velocity and lowest group velocity: TE01
+
+========================================================================
+ D. SEARCH MENU
+========================================================================
+
+  1  Find a mode by name
+  2  Modes with cutoff below a frequency
+  3  Modes with cutoff inside a range
+  4  Propagating modes at another frequency
+  0  Exit
+  Choice:   Mode name (e.g. TM11):   Mode        fc (GHz)    Status
+  ------------------------------------
+  TE01         14.7536    Propagating
+
+  Mode       fc(GHz)  beta(rad/m)  vp(1e8 m/s)  vg(1e8 m/s)  Z_TE(ohm)  Z_TM(ohm)
+  -------------------------------------------------------------------------------
+  TE01       14.7536        56.75      16.6070       0.5412    2086.90          -
+
+  1  Find a mode by name
+  2  Modes with cutoff below a frequency
+  3  Modes with cutoff inside a range
+  4  Propagating modes at another frequency
+  0  Exit
+  Choice:   Mode name (e.g. TM11):   Mode        fc (GHz)    Status
+  ------------------------------------
+  TM11         16.1451    Evanescent
+
+  1  Find a mode by name
+  2  Modes with cutoff below a frequency
+  3  Modes with cutoff inside a range
+  4  Propagating modes at another frequency
+  0  Exit
+  Choice:   Frequency (GHz):   Mode        fc (GHz)    Status
+  ------------------------------------
+  TE10          6.5571    Propagating
+  TE20         13.1143    Propagating
+  TE01         14.7536    Propagating
+
+  1  Find a mode by name
+  2  Modes with cutoff below a frequency
+  3  Modes with cutoff inside a range
+  4  Propagating modes at another frequency
+  0  Exit
+  Choice:   Low and high frequency (GHz):   Mode        fc (GHz)    Status
+  ------------------------------------
+  TE20         13.1143    Propagating
+  TE01         14.7536    Propagating
+  TE11         16.1451    Evanescent
+  TM11         16.1451    Evanescent
+  TE30         19.6714    Evanescent
+  TE21         19.7396    Evanescent
+  TM21         19.7396    Evanescent
+
+  1  Find a mode by name
+  2  Modes with cutoff below a frequency
+  3  Modes with cutoff inside a range
+  4  Propagating modes at another frequency
+  0  Exit
+  Choice:   Frequency (GHz): 
+  At f = 20.0000 GHz
+  Propagating modes: 8 of 24   (others are Evanescent / At cutoff)
+  Highest phase velocity and lowest group velocity: TE21 TM21
+
+  Mode       fc(GHz)  beta(rad/m)  vp(1e8 m/s)  vg(1e8 m/s)  Z_TE(ohm)  Z_TM(ohm)
+  -------------------------------------------------------------------------------
+  TE10        6.5571       396.00       3.1733       2.8322     398.77          -
+  TE20       13.1143       316.48       3.9707       2.2635     498.97          -
+  TE01       14.7536       283.00       4.4404       2.0241     557.99          -
+  TE11       16.1451       247.40       5.0795       1.7694     638.31          -
+  TM11       16.1451       247.40       5.0795       1.7694          -     222.35
+  TE30       19.6714        75.67      16.6070       0.5412    2086.90          -
+  TE21       19.7396        67.42      18.6391       0.4822    2342.25          -
+  TM21       19.7396        67.42      18.6391       0.4822          -      60.59
+
+  1  Find a mode by name
+  2  Modes with cutoff below a frequency
+  3  Modes with cutoff inside a range
+  4  Propagating modes at another frequency
+  0  Exit
+  Choice: 

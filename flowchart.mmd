@@ -1,0 +1,29 @@
+flowchart TD
+    A([START]) --> B[/"Input: a, b, f, m_max, n_max"/]
+    B --> C{"Input valid?<br/>a >= b > 0, f > 0,<br/>0 <= indices <= 100"}
+    C -- No --> B
+    C -- Yes --> D["<b>A. Generate modes</b><br/>for m = 0..m_max, n = 0..n_max<br/>TE if m or n is non-zero<br/>TM if m and n are both non-zero<br/>fc = (c/2) * sqrt((m/a)^2 + (n/b)^2)"]
+    D --> E[/"Display list of generated modes"/]
+    E --> F["<b>B. Merge sort</b> modes by fc<br/>O(N log N)"]
+    F --> G["<b>C. For each mode</b> compare f with fc"]
+    G --> H{"f > fc ?"}
+    H -- "f < fc" --> I["Status = Evanescent"]
+    H -- "f = fc" --> J["Status = At cutoff"]
+    H -- "f > fc" --> K["Status = Propagating<br/>s = sqrt(1 - (fc/f)^2)<br/>beta, vp, vg, Z_TE or Z_TM"]
+    I --> L
+    J --> L
+    K --> L["Next mode"]
+    L --> M{"More modes?"}
+    M -- Yes --> G
+    M -- No --> N[/"Display sorted table, dominant mode,<br/>first five, identical cutoffs,<br/>propagation table, counts,<br/>highest vp and lowest vg"/]
+    N --> O["<b>D. Search menu</b>"]
+    O --> P{"Choice"}
+    P -- "1 Name" --> Q["Linear search O(N)"]
+    P -- "2 Below f" --> R["Binary search O(log N)"]
+    P -- "3 Range" --> R
+    P -- "4 New frequency" --> S["Re-analyse a copy at new f"]
+    Q --> T[/"Show result"/]
+    R --> T
+    S --> T
+    T --> O
+    P -- "0 Exit" --> U([END])

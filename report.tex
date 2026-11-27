@@ -1,0 +1,908 @@
+% ============================================================================
+%  Rectangular Waveguide Mode Analyser -- Practical File
+%  Theme and structure modelled on the supplied reference report.
+%  Build:  pdflatex report.tex   (run twice for the table of contents)
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------- Fonts --------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{XCharter}                 % Charter text, Computer Modern math
+
+% ------------------------------ Page layout ---------------------------------
+\usepackage[a4paper,left=2.35cm,right=2.35cm,top=2.1cm,bottom=2.0cm]{geometry}
+
+% Thin frame around every page, as in the reference file
+\usepackage{eso-pic}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\AddToShipoutPictureBG{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[black, line width=0.4pt]
+      ([xshift=1.0cm,yshift=1.0cm]current page.south west) rectangle
+      ([xshift=-1.0cm,yshift=-1.0cm]current page.north east);
+  \end{tikzpicture}}
+
+\usepackage{fancyhdr}
+\pagestyle{plain}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ------------------------------- Colours ------------------------------------
+\usepackage{xcolor}
+\definecolor{headorange}{RGB}{235,90,0}   % sampled from the reference report
+\definecolor{rulegray}{RGB}{150,150,150}
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codekw}{RGB}{30,60,150}
+\definecolor{codecm}{RGB}{90,110,90}
+\definecolor{codestr}{RGB}{150,60,30}
+
+% ------------------------------- Headings -----------------------------------
+\usepackage{titlesec}
+\titleformat{\section}{\color{headorange}\bfseries\large}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titleformat{\subsection}{\color{headorange}\bfseries\normalsize}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+\titleformat{\subsubsection}{\color{headorange}\bfseries\normalsize}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{10pt}{3pt}
+
+% ------------------------------- Extras -------------------------------------
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{enumitem}
+\setlist[itemize]{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.2em}
+\setlist[enumerate]{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.5em}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,justification=centering,skip=5pt}
+\captionsetup[table]{position=below}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------------------- Code listings ---------------------------------
+\lstdefinestyle{cpp}{
+  language=C++,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecm}\itshape,
+  stringstyle=\color{codestr},
+  numbers=left,
+  numberstyle=\tiny\color{rulegray},
+  numbersep=6pt,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{rulegray},
+  framesep=4pt,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=4,
+  captionpos=b
+}
+\lstdefinestyle{pseudo}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{rulegray},
+  framesep=5pt,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  captionpos=b
+}
+\renewcommand{\lstlistingname}{Listing}
+
+% ------------------------- Title page details -------------------------------
+% Change these five lines if the student details differ.
+\newcommand{\studentname}{Ayush Singh}
+\newcommand{\studentroll}{2024KUEC2041}
+\newcommand{\studentbranch}{ECE}
+\newcommand{\studentsem}{V}
+\newcommand{\studentbatch}{C2}
+\newcommand{\studenttool}{C++17 / g++ / VS Code}
+
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+
+% ============================================================================
+%  TITLE PAGE
+% ============================================================================
+\begin{titlepage}
+\centering
+\vspace*{0.2cm}
+
+\includegraphics[width=3.0cm]{logo.png}\\[0.5cm]
+{\bfseries\large Indian Institute of Information Technology, Kota}\\[1.5cm]
+
+{\color{headorange}\bfseries\fontsize{30}{34}\selectfont Practical File}\\[1.6cm]
+
+{\bfseries\Large Rectangular Waveguide Mode Analyser in C\kern-0.07em+\kern-0.07em+}\\[0.45cm]
+
+{\normalsize Cutoff Frequency Generation, Merge-Sort Ranking, Propagation\\
+Parameters, and Linear/Binary Search\par}
+
+\vspace{1.5cm}
+
+\begin{tabular}{@{}l@{\hspace{1.4cm}}l@{}}
+\textbf{Name}      & \studentname   \\[3pt]
+\textbf{Roll No.}  & \studentroll   \\[3pt]
+\textbf{Branch}    & \studentbranch \\[3pt]
+\textbf{Semester}  & \studentsem    \\[3pt]
+\textbf{Batch}     & \studentbatch  \\[3pt]
+\textbf{Tool Used} & \studenttool   \\
+\end{tabular}
+
+\vfill
+\end{titlepage}
+
+% ============================================================================
+\begin{center}
+  {\color{headorange}\bfseries\large Programming Project Report: ECT 307}
+\end{center}
+
+\section{Aim}
+
+To write a C++17 program that studies how electromagnetic waves travel in an
+\textbf{air-filled rectangular waveguide with perfectly conducting walls}, and to
+test it on different waveguides:
+
+\begin{enumerate}
+  \item Take the broad dimension $a$, the narrow dimension $b$ (in mm), the
+        operating frequency $f$ (in GHz) and the mode index limits
+        $m_{\max}$, $n_{\max}$ as input.
+  \item Generate every valid \textbf{TE} and \textbf{TM} mode up to those limits,
+        each with its cutoff frequency, without creating duplicates.
+  \item \textbf{Sort} all modes by cutoff frequency using merge sort.
+  \item Report the \textbf{dominant mode}, the first five modes and the groups of
+        modes with identical or nearly identical cutoffs.
+  \item Classify every mode at $f$ as \textbf{Propagating}, \textbf{Evanescent}
+        or \textbf{At cutoff}, and compute the phase constant, phase velocity,
+        group velocity and the TE/TM wave impedance for the propagating ones.
+  \item Count the propagating modes and identify the mode with the highest phase
+        velocity and the lowest group velocity.
+  \item Provide a \textbf{search menu}: a mode by name (linear search), modes with
+        cutoff below a frequency, modes with cutoff inside a range (binary search),
+        and the propagating modes at a new frequency.
+\end{enumerate}
+
+% ============================================================================
+\section{Theory}
+
+\subsection{Modes and cutoff frequency}
+
+A mode of the guide is labelled by two non-negative integers $(m,n)$. Not every
+pair is allowed:
+
+\begin{itemize}
+  \item \textbf{TE modes:} $m$ and $n$ are not both zero (for example TE$_{10}$,
+        TE$_{01}$, TE$_{11}$).
+  \item \textbf{TM modes:} $m \ge 1$ \emph{and} $n \ge 1$ (for example TM$_{11}$,
+        TM$_{21}$). A TM mode with $m=0$ or $n=0$ cannot exist.
+\end{itemize}
+
+Every mode behaves like a high-pass filter with its own \textbf{cutoff
+frequency}, the lowest frequency it can travel at:
+
+\begin{equation}
+  f_c = \frac{c}{2}\sqrt{\left(\frac{m}{a}\right)^{2}
+        + \left(\frac{n}{b}\right)^{2}}
+  \label{eq:fc}
+\end{equation}
+
+where $c = 299\,792\,458$~m/s is the speed of light and $a,b$ are the guide
+dimensions in metres. The cutoff depends only on the pair $(m,n)$, never on the
+family, so TE$_{mn}$ and TM$_{mn}$ always share the same $f_c$.
+
+\subsection{Classification at the operating frequency}
+
+Comparing the operating frequency $f$ with the cutoff of a mode gives its state:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Condition} & \textbf{Status} & \textbf{Meaning} \\
+\midrule
+$f < f_c$ & Evanescent & the wave dies out quickly; no power is carried \\
+$f = f_c$ & At cutoff  & borderline case; no propagation \\
+$f > f_c$ & Propagating & the wave travels along the guide \\
+\bottomrule
+\end{tabular}
+\caption{Classification of a mode at the operating frequency $f$.}
+\label{tab:status}
+\end{table}
+
+\subsection{Propagation parameters}
+
+For a propagating mode one helper number $s$ is computed first:
+
+\begin{equation}
+  s = \sqrt{1 - \left(\frac{f_c}{f}\right)^{2}}, \qquad 0 < s \le 1
+  \label{eq:s}
+\end{equation}
+
+Everything else follows from $s$:
+
+\begin{align}
+  \beta &= \frac{2\pi f}{c}\,s \quad \text{(rad/m)} &&\text{phase constant}\label{eq:beta}\\[2pt]
+  v_p   &= \frac{c}{s} \quad \text{(m/s)} &&\text{phase velocity}\label{eq:vp}\\[2pt]
+  v_g   &= c\,s \quad \text{(m/s)} &&\text{group velocity}\label{eq:vg}\\[2pt]
+  Z_{\mathrm{TE}} &= \frac{\eta}{s} \quad (\Omega) &&\text{TE wave impedance}\label{eq:zte}\\[2pt]
+  Z_{\mathrm{TM}} &= \eta\,s \quad (\Omega) &&\text{TM wave impedance}\label{eq:ztm}
+\end{align}
+
+with the free-space impedance $\eta = 376.730313~\Omega$. Because
+$v_p = c/s$ and $v_g = c\,s$, every propagating mode satisfies
+
+\begin{equation}
+  v_p \, v_g = c^{2}
+  \label{eq:check}
+\end{equation}
+
+which is used in this report as an internal check on the computed values.
+The phase velocity is always larger than $c$ and the group velocity always
+smaller; energy and information travel at the group velocity.
+
+\subsection{System architecture}
+
+Figure~\ref{fig:arch} shows how the program is organised. The input is validated
+first, then the modes are generated, sorted and analysed; the results are printed
+in four blocks, and the search menu runs on the same sorted list.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!55, rounded corners=2pt, align=center,
+              font=\scriptsize, minimum height=1.05cm, inner sep=3pt,
+              fill=black!4, text width=3.0cm},
+  arr/.style={-{Stealth[length=2mm]}, draw=black!65}
+]
+\node[box, fill=orange!8]  (in)  {Input\\ $a,\,b,\,f,\,m_{\max},\,n_{\max}$};
+\node[box, right=0.55cm of in]  (gen) {Generate modes\\ TE and TM, Eq.~\eqref{eq:fc}};
+\node[box, right=0.55cm of gen] (sort){Merge sort\\ by $f_c$, $O(N\log N)$};
+\node[box, right=0.55cm of sort](ana) {Analyse at $f$\\ $\beta, v_p, v_g, Z$};
+\node[box, below=0.75cm of ana]  (out) {Print tables\\ A, B, C};
+\node[box, left=0.55cm of out]  (menu){Search menu\\ options 1--4};
+\node[box, left=0.55cm of menu] (res) {Result\\ printed};
+\draw[arr] (in) -- (gen);
+\draw[arr] (gen) -- (sort);
+\draw[arr] (sort) -- (ana);
+\draw[arr] (ana) -- (out);
+\draw[arr] (out) -- (menu);
+\draw[arr] (menu) -- (res);
+\draw[arr] (res.north) -- ++(0,0.35) -| (menu.south);
+\end{tikzpicture}
+\caption{Step-by-step block diagram of the rectangular waveguide mode analyser.}
+\label{fig:arch}
+\end{figure}
+
+% ============================================================================
+\section{System Parameters}
+
+The parameters configured in the program are summarised in
+Table~\ref{tab:params}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Value} & \textbf{Simple meaning} \\
+\midrule
+Broad dimension    & $a$ & mm (input)        & wide wall of the guide, $a \ge b$ \\
+Narrow dimension   & $b$ & mm (input)        & narrow wall of the guide \\
+Frequency          & $f$ & GHz (input)       & operating frequency of the source \\
+Index limits       & $m_{\max},n_{\max}$ & 0 to 100 & highest indices considered \\
+Mode families      & --- & TE, TM            & both generated in one pass \\
+Total modes        & $N$ & 24 for $3,3$      & 15 TE $+$ 9 TM, no duplicates \\
+Speed of light     & $c$ & $299\,792\,458$ m/s & physical constant \\
+Free-space impedance & $\eta$ & $376.730313~\Omega$ & physical constant \\
+Equal-cutoff tolerance & --- & 1 MHz         & ``nearly identical'' cutoffs \\
+Sorting algorithm  & --- & Merge sort        & $O(N\log N)$ in every case \\
+Search algorithms  & --- & Linear, binary    & $O(N)$ by name, $O(\log N)$ by cutoff \\
+\bottomrule
+\end{tabular}
+\caption{Parameters and settings used in the waveguide analyser.}
+\label{tab:params}
+\end{table}
+
+% ============================================================================
+\section{Data Structures Used}
+
+Each mode is stored as one record, so that its identity, cutoff and computed
+propagation results stay together. All records are kept in a
+\texttt{std::vector}, which can be sorted, indexed and binary-searched directly.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Need} & \textbf{Structure} & \textbf{Why it is used} \\
+\midrule
+One mode with all its data & \texttt{struct Mode} & one record per mode \\
+Many modes & \texttt{std::vector<Mode>} & dynamic array; sortable, indexable \\
+Status of a mode & \texttt{enum class Status} & readable names instead of numbers \\
+\bottomrule
+\end{tabular}
+\caption{Data structures used in the program.}
+\label{tab:ds}
+\end{table}
+
+\begin{lstlisting}[style=cpp, caption={The \texttt{Mode} record and the status enumeration.}, label={lst:mode}]
+enum class Status { evanescent, cutoff, propagating };
+
+struct Mode {
+    std::string family;                    // "TE" or "TM"
+    int m, n;                              // mode indices
+    double cutoffHz;                       // cutoff frequency fc (Hz)
+    Status status = Status::evanescent;    // state at the operating frequency
+    double beta = 0;                       // phase constant      (rad/m)
+    double phase = 0;                      // phase velocity vp   (m/s)
+    double group = 0;                      // group velocity vg   (m/s)
+    double impedance = 0;                  // wave impedance      (ohm)
+
+    // Display name: TE10, TM11 ... (TE(10,1) if an index is 10 or more)
+    std::string name() const {
+        if (m < 10 && n < 10)
+            return family + std::to_string(m) + std::to_string(n);
+        return family + "(" + std::to_string(m) + "," + std::to_string(n) + ")";
+    }
+};
+\end{lstlisting}
+
+Because the loops visit every pair $(m,n)$ exactly once and TE and TM are
+separate families, no mode is ever created twice.
+
+% ============================================================================
+\section{Algorithm and Pseudocode}
+
+The program follows five steps:
+
+\begin{enumerate}
+  \item \textbf{Read and check} the inputs ($a \ge b > 0$, $f > 0$, indices
+        0 to 100).
+  \item \textbf{Generate} all valid TE and TM modes into an unsorted list.
+  \item \textbf{Sort} the list by cutoff frequency with merge sort.
+  \item \textbf{Analyse} every mode at the operating frequency.
+  \item \textbf{Print} the results and open the \textbf{search menu}.
+\end{enumerate}
+
+\subsection{Generation}
+
+\begin{lstlisting}[style=pseudo, caption={Generation of all valid TE and TM modes.}, label={lst:gen}]
+PROCEDURE GenerateModes(a, b, m_max, n_max)
+    modes <- empty list
+    FOR m FROM 0 TO m_max DO
+        FOR n FROM 0 TO n_max DO
+            fc <- (c / 2) * sqrt( (m/a)^2 + (n/b)^2 )
+            IF (m != 0) OR (n != 0) THEN  add TE(m, n, fc) to modes
+            IF (m != 0) AND (n != 0) THEN add TM(m, n, fc) to modes
+        END FOR
+    END FOR
+    RETURN modes
+END PROCEDURE
+\end{lstlisting}
+
+\subsection{Merge sort by cutoff frequency}
+
+\begin{lstlisting}[style=pseudo, caption={Merge sort of the mode list.}, label={lst:sort}]
+PROCEDURE MergeSort(list, left, right)
+    IF right - left < 2 THEN RETURN               // 0 or 1 item is sorted
+    mid <- (left + right) / 2
+    MergeSort(list, left, mid)                    // sort left half
+    MergeSort(list, mid, right)                   // sort right half
+    i <- left;  j <- mid
+    FOR k FROM left TO right - 1 DO               // merge the two halves
+        IF j = right OR (i < mid AND list[i] comes before or equal to list[j]) THEN
+            temp[k] <- list[i];  i <- i + 1
+        ELSE
+            temp[k] <- list[j];  j <- j + 1
+    END FOR
+    copy temp[left .. right-1] back into list
+END PROCEDURE
+\end{lstlisting}
+
+``Comes before'' means: smaller $f_c$ first; if the cutoffs are equal, TE before
+TM, then smaller $m$, then smaller $n$. The order is therefore total and the sort
+is stable.
+
+\subsection{Analysis of one mode}
+
+\begin{lstlisting}[style=pseudo, caption={Classification and propagation parameters of a mode.}, label={lst:analyse}]
+PROCEDURE Analyse(mode, f)
+    IF f is equal to mode.fc THEN
+        mode.status <- At cutoff
+    ELSE IF f > mode.fc THEN
+        s <- sqrt( 1 - (mode.fc / f)^2 )
+        mode.status    <- Propagating
+        mode.beta      <- (2 * pi * f / c) * s
+        mode.phase     <- c / s
+        mode.group     <- c * s
+        IF mode is TE THEN mode.impedance <- eta / s
+        ELSE               mode.impedance <- eta * s
+    ELSE
+        mode.status <- Evanescent
+END PROCEDURE
+\end{lstlisting}
+
+\subsection{Dominant mode, first five, identical cutoffs}
+
+\begin{lstlisting}[style=pseudo, caption={Ranking information taken from the sorted list.}, label={lst:rank}]
+dominant   <- first mode(s) in the sorted list (lowest fc)
+first five <- first 5 entries of the sorted list
+identical  <- neighbours in the sorted list whose fc differ by <= 1 MHz
+\end{lstlisting}
+
+Sorting puts equal cutoffs side by side, so one pass over the list is enough to
+find every group. The count of propagating modes, and the mode with the highest
+$v_p$ and lowest $v_g$, are also single passes: at a fixed $f$, a larger $f_c$
+makes $s$ smaller, so $v_p = c/s$ grows and $v_g = c\,s$ shrinks. The mode with
+the highest cutoff among the propagating modes therefore has the highest phase
+velocity and the lowest group velocity.
+
+\subsection{Searching}
+
+\begin{lstlisting}[style=pseudo, caption={Linear search by name and binary search on the sorted cutoffs.}, label={lst:search}]
+PROCEDURE FindByName(list, name)                  // linear search, O(N)
+    FOR each mode in list DO
+        IF mode.name = name THEN RETURN mode
+    RETURN "not found"
+
+PROCEDURE LowerBound(list, target)                // binary search, O(log N)
+    left <- 0;  right <- size of list
+    WHILE left < right DO
+        mid <- (left + right) / 2
+        IF list[mid].fc < target THEN left <- mid + 1
+        ELSE                          right <- mid
+    RETURN left                                   // first index with fc >= target
+
+PROCEDURE ModesInRange(list, low, high)           // needs the SORTED list
+    first <- LowerBound(list, low)
+    last  <- UpperBound(list, high)               // first index with fc > high
+    RETURN list[first .. last-1]
+\end{lstlisting}
+
+The menu's ``below a frequency'' search is the same idea with \texttt{first} set
+to 0. The ``propagating modes at another frequency'' option runs
+\texttt{Analyse} again on a \emph{copy} of the list, so the original results are
+never changed.
+
+% ============================================================================
+\section{Flowchart}
+
+Figure~\ref{fig:flow} shows the complete flow of the program, from input
+validation to the search menu.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.53\textwidth]{flowchart.png}
+\caption{Flowchart of the rectangular waveguide mode analyser.}
+\label{fig:flow}
+\end{figure}
+
+% ============================================================================
+\section{Time Complexity}
+
+Let $N$ be the number of modes. For the limits $m_{\max}$ and $n_{\max}$,
+
+\begin{equation}
+  N = \underbrace{(m_{\max}+1)(n_{\max}+1) - 1}_{\text{TE modes}}
+    + \underbrace{m_{\max}\,n_{\max}}_{\text{TM modes}}
+  \label{eq:N}
+\end{equation}
+
+so $m_{\max} = n_{\max} = 3$ gives $15 + 9 = 24$ modes, and the largest allowed
+limits $(100,100)$ give $10\,200 + 10\,000 = 20\,200$ modes.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Part of the program} & \textbf{Complexity} \\
+\midrule
+Generate modes & $O(m_{\max} n_{\max}) = O(N)$ \\
+Merge sort & $\mathbf{O(N \log N)}$ (dominates the program) \\
+Analyse all modes & $O(N)$ \\
+Search by name (linear) & $O(N)$ \\
+Search by cutoff (binary) & $O(\log N)$ \\
+Identical-cutoff scan & $O(N)$ \\
+\bottomrule
+\end{tabular}
+\caption{Time complexity of each part of the program.}
+\label{tab:complexity}
+\end{table}
+
+Merge sort splits the list into halves until single items remain, which takes
+$\log_2 N$ levels, and every level merges all $N$ records once. The recurrence
+
+\begin{equation}
+  T(N) = 2\,T\!\left(\frac{N}{2}\right) + N \quad\Longrightarrow\quad
+  T(N) = O(N\log N)
+  \label{eq:recurrence}
+\end{equation}
+
+holds in the best, average and worst case, and merge sort needs $O(N)$ extra
+memory for the temporary buffer. For the largest case ($N = 20\,200$) this is
+about $20\,200 \times 14.3 \approx 290\,000$ comparisons, which runs instantly.
+Merge sort was chosen because its running time is guaranteed for every input, it
+is stable, and the ``split, sort, merge'' idea is easy to explain and verify.
+
+% ============================================================================
+\section{Source Code}
+
+The complete program is given in Listing~\ref{lst:source}. It is a single C++17
+file with no external libraries; it compiles with
+
+\begin{lstlisting}[style=pseudo, basicstyle=\ttfamily\small, frame=none, backgroundcolor=\color{white}]
+g++ -std=c++17 -Wall -Wextra -O2 waveguide.cpp -o waveguide
+./waveguide
+\end{lstlisting}
+
+The five inputs are typed on one line, separated by spaces.
+
+\lstinputlisting[style=cpp,
+  caption={Complete C++17 source code of the rectangular waveguide mode analyser (\texttt{waveguide.cpp}).},
+  label={lst:source}]{waveguide.cpp}
+
+% ============================================================================
+\section{Results and Observations}
+
+The program was run for three different waveguides. Green text in the
+screenshots is what the user typed; every screenshot was produced by running the
+program shown in Listing~\ref{lst:source}, and nothing is mocked up.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \textbf{Waveguide} & $a$ (mm) & $b$ (mm) & $f$ (GHz) \\
+\midrule
+Config 1 & standard guide, $a \approx 2b$ (WR-90 size) & 22.86 & 10.16 & 15 \\
+Config 2 & square guide, $a = b$ & 20 & 20 & 16 \\
+Config 3 & standard guide, single-mode band & 22.86 & 10.16 & 10 \\
+\bottomrule
+\end{tabular}
+\caption{The three waveguides tested, all with $m_{\max} = n_{\max} = 3$.}
+\label{tab:configs}
+\end{table}
+
+\subsection{Configuration 1: standard guide at 15 GHz}
+
+\textbf{Input:} $a = 22.86$~mm, $b = 10.16$~mm, $f = 15$~GHz,
+$m_{\max} = n_{\max} = 3$. The program generates 24 modes (15 TE and 9 TM) and
+prints them before sorting (Figure~\ref{fig:c1gen}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{screenshots/config1_1_input_and_generated_modes.png}
+\caption{Config 1: input values and the list of generated modes before sorting.}
+\label{fig:c1gen}
+\end{figure}
+
+After merge sort the modes appear in increasing order of cutoff, each with its
+status at 15~GHz (Table~\ref{tab:c1modes} and Figure~\ref{fig:c1sort}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrr@{\hspace{1.1cm}}lrr@{}}
+\toprule
+\textbf{Mode} & $f_c$ (GHz) & \textbf{Status} & \textbf{Mode} & $f_c$ (GHz) & \textbf{Status} \\
+\midrule
+TE$_{10}$ & 6.5571  & Propagating & TM$_{12}$ & 30.2269 & Evanescent \\
+TE$_{20}$ & 13.1143 & Propagating & TE$_{22}$ & 32.2902 & Evanescent \\
+TE$_{01}$ & 14.7536 & Propagating & TM$_{22}$ & 32.2902 & Evanescent \\
+TE$_{11}$ & 16.1451 & Evanescent  & TE$_{32}$ & 35.4632 & Evanescent \\
+TM$_{11}$ & 16.1451 & Evanescent  & TM$_{32}$ & 35.4632 & Evanescent \\
+TE$_{30}$ & 19.6714 & Evanescent  & TE$_{03}$ & 44.2607 & Evanescent \\
+TE$_{21}$ & 19.7396 & Evanescent  & TE$_{13}$ & 44.7438 & Evanescent \\
+TM$_{21}$ & 19.7396 & Evanescent  & TM$_{13}$ & 44.7438 & Evanescent \\
+TE$_{31}$ & 24.5893 & Evanescent  & TE$_{23}$ & 46.1627 & Evanescent \\
+TM$_{31}$ & 24.5893 & Evanescent  & TM$_{23}$ & 46.1627 & Evanescent \\
+TE$_{02}$ & 29.5071 & Evanescent  & TE$_{33}$ & 48.4353 & Evanescent \\
+TE$_{12}$ & 30.2269 & Evanescent  & TM$_{33}$ & 48.4353 & Evanescent \\
+\bottomrule
+\end{tabular}
+\caption{Config 1: all 24 modes sorted by cutoff frequency, with their status at
+$f = 15$~GHz.}
+\label{tab:c1modes}
+\end{table}
+
+The ranking block reports:
+
+\begin{itemize}
+  \item \textbf{Dominant mode:} TE$_{10}$, $f_c = 6.5571$~GHz.
+  \item \textbf{First five modes:} TE$_{10}$, TE$_{20}$, TE$_{01}$, TE$_{11}$,
+        TM$_{11}$.
+  \item \textbf{Identical cutoffs:} nine TE/TM pairs share a cutoff exactly
+        (Table~\ref{tab:c1ident}).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}ll@{\hspace{1.4cm}}ll@{}}
+\toprule
+\textbf{Group} & $f_c$ (GHz) & \textbf{Group} & $f_c$ (GHz) \\
+\midrule
+TE$_{11}$, TM$_{11}$ & 16.1451 & TE$_{32}$, TM$_{32}$ & 35.4632 \\
+TE$_{21}$, TM$_{21}$ & 19.7396 & TE$_{13}$, TM$_{13}$ & 44.7438 \\
+TE$_{31}$, TM$_{31}$ & 24.5893 & TE$_{23}$, TM$_{23}$ & 46.1627 \\
+TE$_{12}$, TM$_{12}$ & 30.2269 & TE$_{33}$, TM$_{33}$ & 48.4353 \\
+TE$_{22}$, TM$_{22}$ & 32.2902 &                      &         \\
+\bottomrule
+\end{tabular}
+\caption{Config 1: modes whose cutoffs are identical, as reported by the program.}
+\label{tab:c1ident}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{screenshots/config1_2_sorted_table_and_ranking.png}
+\caption{Config 1: sorted cutoff table with the dominant mode, the first five
+modes and the groups of identical cutoffs.}
+\label{fig:c1sort}
+\end{figure}
+
+Only three modes propagate at 15~GHz (Table~\ref{tab:c1prop} and
+Figure~\ref{fig:c1prop}). The remaining 21 are evanescent.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Mode} & $f_c$ (GHz) & $\beta$ (rad/m) & $v_p$ ($10^8$ m/s) & $v_g$ ($10^8$ m/s)
+              & $Z_{\mathrm{TE}}$ ($\Omega$) & $Z_{\mathrm{TM}}$ ($\Omega$) \\
+\midrule
+TE$_{10}$ & 6.5571  & 282.75 & 3.3333  & 2.6963 & 418.87  & --- \\
+TE$_{20}$ & 13.1143 & 152.60 & 6.1760  & 1.4552 & 776.10  & --- \\
+TE$_{01}$ & 14.7536 & 56.75  & 16.6070 & 0.5412 & 2086.90 & --- \\
+\bottomrule
+\end{tabular}
+\caption{Config 1: propagation parameters of the three propagating modes at
+$f = 15$~GHz. Velocities are in units of $10^8$~m/s.}
+\label{tab:c1prop}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{screenshots/config1_3_propagation_results.png}
+\caption{Config 1: propagation table, count of propagating modes and the mode
+with the highest $v_p$ and lowest $v_g$.}
+\label{fig:c1prop}
+\end{figure}
+
+The program reports \textbf{3 of 24} modes propagating and names \textbf{TE$_{01}$}
+as the mode with the highest phase velocity and the lowest group velocity.
+Checking Eq.~\eqref{eq:check} for TE$_{10}$:
+$v_p v_g = 3.3333 \times 2.6963 \times 10^{16} \approx 8.988 \times 10^{16}
+= c^2$.
+
+\subsection{Configuration 2: square guide at 16 GHz}
+
+\textbf{Input:} $a = b = 20$~mm, $f = 16$~GHz, $m_{\max} = n_{\max} = 3$,
+again 24 modes. The sorted table (Table~\ref{tab:c2modes},
+Figures~\ref{fig:c2gen} and~\ref{fig:c2sort}) shows a different structure: with
+$a = b$ the guide can no longer tell $m$ from $n$, so TE$_{01}$ and TE$_{10}$ now
+share the lowest cutoff.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrr@{\hspace{1.1cm}}lrr@{}}
+\toprule
+\textbf{Mode} & $f_c$ (GHz) & \textbf{Status} & \textbf{Mode} & $f_c$ (GHz) & \textbf{Status} \\
+\midrule
+TE$_{01}$ & 7.4948  & Propagating & TE$_{03}$ & 22.4844 & Evanescent \\
+TE$_{10}$ & 7.4948  & Propagating & TE$_{30}$ & 22.4844 & Evanescent \\
+TE$_{11}$ & 10.5993 & Propagating & TE$_{13}$ & 23.7007 & Evanescent \\
+TM$_{11}$ & 10.5993 & Propagating & TE$_{31}$ & 23.7007 & Evanescent \\
+TE$_{02}$ & 14.9896 & Propagating & TM$_{13}$ & 23.7007 & Evanescent \\
+TE$_{20}$ & 14.9896 & Propagating & TM$_{31}$ & 23.7007 & Evanescent \\
+TE$_{12}$ & 16.7589 & Evanescent  & TE$_{23}$ & 27.0229 & Evanescent \\
+TE$_{21}$ & 16.7589 & Evanescent  & TE$_{32}$ & 27.0229 & Evanescent \\
+TM$_{12}$ & 16.7589 & Evanescent  & TM$_{23}$ & 27.0229 & Evanescent \\
+TM$_{21}$ & 16.7589 & Evanescent  & TM$_{32}$ & 27.0229 & Evanescent \\
+TE$_{22}$ & 21.1985 & Evanescent  & TE$_{33}$ & 31.7978 & Evanescent \\
+TM$_{22}$ & 21.1985 & Evanescent  & TM$_{33}$ & 31.7978 & Evanescent \\
+\bottomrule
+\end{tabular}
+\caption{Config 2: all 24 modes of the square guide sorted by cutoff frequency,
+with their status at $f = 16$~GHz.}
+\label{tab:c2modes}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{screenshots/config2_1_input_and_generated_modes.png}
+\caption{Config 2: input values and the generated modes for the square guide.}
+\label{fig:c2gen}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{screenshots/config2_2_sorted_table_and_ranking.png}
+\caption{Config 2: sorted table, the two dominant modes and the degenerate
+groups of the square guide.}
+\label{fig:c2sort}
+\end{figure}
+
+The ranking block reports TE$_{01}$ \emph{and} TE$_{10}$ as dominant modes
+(7.4948~GHz), first five TE$_{01}$, TE$_{10}$, TE$_{11}$, TM$_{11}$, TE$_{02}$,
+and several four-member groups such as TE$_{12}$, TE$_{21}$, TM$_{12}$,
+TM$_{21}$ at 16.7589~GHz. Six modes propagate at 16~GHz
+(Table~\ref{tab:c2prop}, Figure~\ref{fig:c2prop}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Mode} & $f_c$ (GHz) & $\beta$ (rad/m) & $v_p$ ($10^8$ m/s) & $v_g$ ($10^8$ m/s)
+              & $Z_{\mathrm{TE}}$ ($\Omega$) & $Z_{\mathrm{TM}}$ ($\Omega$) \\
+\midrule
+TE$_{01}$ & 7.4948  & 296.27 & 3.3932 & 2.6487 & 426.41  & --- \\
+TE$_{10}$ & 7.4948  & 296.27 & 3.3932 & 2.6487 & 426.41  & --- \\
+TE$_{11}$ & 10.5993 & 251.20 & 4.0020 & 2.2458 & 502.91  & --- \\
+TM$_{11}$ & 10.5993 & 251.20 & 4.0020 & 2.2458 & ---     & 282.21 \\
+TE$_{02}$ & 14.9896 & 117.28 & 8.5722 & 1.0485 & 1077.21 & --- \\
+TE$_{20}$ & 14.9896 & 117.28 & 8.5722 & 1.0485 & 1077.21 & --- \\
+\bottomrule
+\end{tabular}
+\caption{Config 2: propagation parameters of the six propagating modes at
+$f = 16$~GHz.}
+\label{tab:c2prop}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{screenshots/config2_3_propagation_results.png}
+\caption{Config 2: propagation results for the square guide.}
+\label{fig:c2prop}
+\end{figure}
+
+The program reports \textbf{6 of 24} modes propagating and names TE$_{02}$ and
+TE$_{20}$ (the pair closest to cutoff) as the highest-$v_p$ / lowest-$v_g$ modes.
+
+\subsection{Configuration 3: single-mode operation at 10 GHz}
+
+\textbf{Input:} $a = 22.86$~mm, $b = 10.16$~mm, $f = 10$~GHz. The next mode
+above TE$_{10}$ is TE$_{20}$ at 13.1143~GHz, so exactly one mode propagates:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Mode} & $f_c$ (GHz) & $\beta$ (rad/m) & $v_p$ ($10^8$ m/s) & $v_g$ ($10^8$ m/s)
+              & $Z_{\mathrm{TE}}$ ($\Omega$) & $Z_{\mathrm{TM}}$ ($\Omega$) \\
+\midrule
+TE$_{10}$ & 6.5571 & 158.24 & 3.9707 & 2.2635 & 498.97 & --- \\
+\bottomrule
+\end{tabular}
+\caption{Config 3: the only propagating mode at $f = 10$~GHz.}
+\label{tab:c3prop}
+\end{table}
+
+The program prints \textbf{1 of 24} propagating modes and names TE$_{10}$ as the
+highest-$v_p$ / lowest-$v_g$ mode. This confirms the single-mode band of a
+standard guide, which is why the $a \approx 2b$ shape is used in practice.
+
+\needspace{14\baselineskip}
+\subsection{Search menu results}
+
+All four menu options were exercised on both waveguides
+(Figures~\ref{fig:c1search} and~\ref{fig:c2search}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\textwidth]{screenshots/config1_4_search_menu_part1.png}
+\caption{Config 1: search by name --- TE$_{01}$ is found and its propagation row
+is printed; TM$_{11}$ is found but is evanescent.}
+\label{fig:c1search}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\textwidth]{screenshots/config1_6_search_menu_part3.png}
+\caption{Config 1: cutoff inside the range 10--20~GHz, and the propagating modes
+at a new frequency of 20~GHz (8 modes instead of 3).}
+\label{fig:c1search2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.60\textwidth]{screenshots/config2_5_search_menu_part2.png}
+\caption{Config 2: propagating modes at 10~GHz for the square guide
+(2 modes).}
+\label{fig:c2search}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Find by name (linear search).} ``TE01'' returns its row and its
+        propagation parameters; ``TM11'' is found and shown as Evanescent, with
+        no propagation row.
+  \item \textbf{Below a frequency (binary search).} Config 1 below 15~GHz returns
+        exactly TE$_{10}$, TE$_{20}$ and TE$_{01}$ --- the three propagating
+        modes; Config 2 below 12~GHz returns the four modes with $f_c < 12$~GHz.
+  \item \textbf{Inside a range (binary search).} Config 1 between 10 and 20~GHz
+        returns TE$_{20}$, TE$_{01}$, TE$_{11}$, TM$_{11}$, TE$_{30}$,
+        TE$_{21}$ and TM$_{21}$, in sorted order.
+  \item \textbf{New frequency.} Config 1 at 20~GHz gives 8 propagating modes,
+        with TE$_{21}$/TM$_{21}$ as the highest-$v_p$ pair
+        ($v_p = 18.6391 \times 10^8$~m/s, $v_g = 0.4822 \times 10^8$~m/s,
+        $Z_{\mathrm{TE}} = 2342.25~\Omega$, $Z_{\mathrm{TM}} = 60.59~\Omega$).
+        The original 15~GHz results stay unchanged, because a copy of the list is
+        analysed.
+\end{itemize}
+
+\subsection{Summary of all three configurations}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Quantity} & \textbf{Config 1} & \textbf{Config 2} & \textbf{Config 3} \\
+\midrule
+Guide $a \times b$ (mm) & $22.86 \times 10.16$ & $20 \times 20$ & $22.86 \times 10.16$ \\
+Frequency (GHz) & 15 & 16 & 10 \\
+Modes generated & 24 (15 TE + 9 TM) & 24 (15 TE + 9 TM) & 24 (15 TE + 9 TM) \\
+Dominant mode & TE$_{10}$ & TE$_{01}$, TE$_{10}$ & TE$_{10}$ \\
+Dominant cutoff (GHz) & 6.5571 & 7.4948 & 6.5571 \\
+First five modes & TE$_{10}$, TE$_{20}$, TE$_{01}$, TE$_{11}$, TM$_{11}$
+                 & TE$_{01}$, TE$_{10}$, TE$_{11}$, TM$_{11}$, TE$_{02}$
+                 & TE$_{10}$, TE$_{20}$, TE$_{01}$, TE$_{11}$, TM$_{11}$ \\
+Propagating modes & 3 of 24 & 6 of 24 & 1 of 24 \\
+Highest $v_p$ / lowest $v_g$ & TE$_{01}$ & TE$_{02}$, TE$_{20}$ & TE$_{10}$ \\
+Closest cutoff above $f$ (GHz) & 16.1451 & 16.7589 & 13.1143 \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of the three test configurations.}
+\label{tab:summary}
+\end{table}
+
+% ============================================================================
+\section{Conclusions}
+
+\begin{enumerate}
+  \item The program correctly generates \textbf{24 distinct modes} for
+        $m_{\max} = n_{\max} = 3$ (15 TE $+$ 9 TM) with no duplicates, using one
+        \texttt{struct Mode} per mode stored in a \texttt{std::vector}.
+  \item \textbf{Merge sort} orders the modes by cutoff in $O(N\log N)$ time in
+        every case, and the sorted order makes the dominant mode, the first five
+        modes and the identical-cutoff groups easy to extract in a single pass.
+  \item A mode propagates only when $f > f_c$. Below that it is
+        \textbf{Evanescent}, and exactly at $f_c$ it is \textbf{At cutoff}. In
+        Config 1 only 3 of 24 modes propagate at 15~GHz, in Config 2 six, and in
+        Config 3 exactly one.
+  \item For every propagating mode the results satisfy the theory: $v_p > c$,
+        $v_g < c$ and $v_p v_g = c^2$.
+  \item Mode behaviour depends strongly on the distance from cutoff. Near cutoff
+        the phase velocity grows, the group velocity shrinks, the TE impedance
+        rises and the TM impedance falls; the mode with the highest cutoff among
+        the propagating modes always has the highest $v_p$ and the lowest $v_g$.
+  \item A guide with $a = 2b$ has a wide \textbf{single-mode band} (here
+        6.5571 to 13.1143~GHz), which is why it is the standard shape for
+        practical use. A square guide has two dominant modes with the same
+        cutoff, so a single clean polarisation cannot be guaranteed.
+  \item \textbf{Linear search} finds a mode by name in $O(N)$, and
+        \textbf{binary search} on the sorted cutoffs answers the ``below a
+        frequency'' and ``within a range'' questions in $O(\log N)$. Because a
+        copy of the list is re-analysed for a new frequency, the original
+        results always stay intact.
+\end{enumerate}
+
+\end{document}
