@@ -8,12 +8,27 @@ For every mode it reports the cutoff frequency, whether the mode is propagating,
 evanescent or at cutoff, and for the propagating ones the phase constant, phase
 velocity, group velocity and the TE or TM wave impedance.
 
+## Web demo
+
+[Open the Waveguide Mode Analyser](https://ect307-waveguide-analyser.vercel.app/)
+
+Choose one of the three example configurations or enter your own guide
+dimensions, operating frequency, and mode index limits. Click **Analyse** to
+see TE and TM modes sorted by cutoff, with propagation results and groups of
+modes with matching cutoffs.
+
+Use **Search by** to find a mode by name, find cutoffs below a frequency or
+within an inclusive range, or see which modes propagate at a different
+frequency. The last valid configuration, selected view, and active search are
+saved in your browser.
+
 ## Files
 
 | File | What it is |
 | --- | --- |
 | `waveguide.cpp` | console version (C++17) |
 | `waveguide_gui.cpp` | Windows GUI version (Win32, no libraries) |
+| [`web/`](web/) | Web app source and deployment instructions |
 | `runs/` | program output for the three test configurations |
 
 ## Console version
