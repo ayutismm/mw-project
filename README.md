@@ -15,7 +15,8 @@ velocity, group velocity and the TE or TM wave impedance.
 | `waveguide.cpp` | console version (C++17) |
 | `waveguide_gui.cpp` | Windows GUI version (Win32, no libraries) |
 | `report.tex`, `report.pdf` | project report and its LaTeX source |
-| `flowchart.png`, `flowchart.mmd` | flowchart of the program |
+| `figures/` | TikZ flowcharts, vector plots, and the plot-generation script |
+| `flowchart.png`, `flowchart.mmd` | original program flowchart assets |
 | `plan.md` | notes the report was written from |
 | `runs/` | program output for the three test configurations |
 | `screenshots/` | terminal captures used in the report |
@@ -77,7 +78,8 @@ vp * vg = c^2.
 
 Modes are sorted with merge sort (O(N log N), stable), ordering by cutoff,
 then TE before TM, then by m and n. Searching a mode by name is linear; the
-cutoff range queries use binary search on the sorted list.
+cutoff range queries use binary search on the sorted list. A cutoff query costs
+O(log N) to find the bounds plus O(k) to print its k matches.
 
 ## Sample run
 
@@ -100,3 +102,15 @@ pdflatex report.tex
 
 The second run resolves cross-references. The title page and team roster
 are defined in the `titlepage` environment in `report.tex`.
+
+The report includes the generated PDF plots. To regenerate them after building
+the console version, run the following command with NumPy and Matplotlib
+installed.
+
+```sh
+python3 figures/generate_plots.py ./waveguide
+```
+
+The script runs the three report configurations, checks the console's cutoff
+tables against the waveguide equation, and writes the three PDFs under
+`figures/`.

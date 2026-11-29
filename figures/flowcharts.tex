@@ -1,0 +1,102 @@
+% The positions are in centimetres. The two figures share one visual style.
+\tikzset{
+  flow text/.style={font=\small, text=flowink, align=center},
+  flow box/.style={flow text, draw=flowink!70, fill=flowblue!7,
+    rounded corners=2pt, inner sep=4pt, minimum height=0.77cm, text width=4.75cm},
+  flow stop/.style={flow box, rounded corners=9pt, fill=flowteal!11,
+    text width=1.65cm, minimum height=0.61cm},
+  flow decision/.style={flow text, diamond, aspect=3.4, inner sep=1.4pt,
+    minimum height=0.92cm, minimum width=3.15cm, draw=floworange!90,
+    fill=floworange!10},
+  flow arrow/.style={draw=flowink!82, line width=0.65pt,
+    -{Stealth[length=2.1mm,width=1.55mm]}, rounded corners=2pt},
+  flow path/.style={flow arrow,-},
+  flow edge label/.style={font=\scriptsize, text=flowink, fill=white, inner sep=1.6pt}
+}
+
+\newcommand{\programflowdiagram}{%
+\begin{tikzpicture}
+  \node[flow stop] (start) at (0,0) {Start};
+  \node[flow box] (read) at (0,-1.14) {Read $a$, $b$, $f$, $m_{\max}$ and $n_{\max}$};
+  \node[flow decision] (valid) at (0,-2.47) {Input valid?};
+  \node[flow box,text width=3.15cm] (retry) at (-5.33,-2.47) {Report input error};
+  \node[flow box] (generate) at (0,-3.94) {Generate TE and TM modes\\Print the unsorted list};
+  \node[flow box] (sort) at (0,-5.25) {Merge sort by cutoff\\Tie-break by family, $m$, $n$};
+  \node[flow box] (analyse) at (0,-6.56) {Classify modes at $f$\\Analyse propagating modes};
+  \node[flow decision] (empty) at (0,-7.88) {List empty?};
+  \node[flow stop,text width=2.77cm] (nomodes) at (5.33,-7.88) {Report no modes and exit};
+  \node[flow box] (report) at (0,-9.23) {Print tables, rankings\\and propagation summary};
+  \node[flow box,fill=flowteal!11] (menu) at (0,-10.48) {Read search menu choice};
+  \node[flow stop] (end) at (5.33,-10.48) {Exit};
+  \node[flow box,text width=3.29cm,minimum height=1.01cm] (name) at (-5.83,-12.09)
+    {\textbf{1} Mode name\\Linear search};
+  \node[flow box,text width=3.29cm,minimum height=1.01cm] (below) at (-1.95,-12.09)
+    {\textbf{2} Cutoff below $f$\\Lower bound};
+  \node[flow box,text width=3.29cm,minimum height=1.01cm] (range) at (1.95,-12.09)
+    {\textbf{3} Cutoff range\\Two binary bounds};
+  \node[flow box,text width=3.29cm,minimum height=1.01cm] (newf) at (5.83,-12.09)
+    {\textbf{4} New frequency\\Analyse a copy};
+  \node[flow box] (result) at (0,-13.79) {Print search results};
+
+  \draw[flow arrow] (start) -- (read);
+  \draw[flow arrow] (read) -- (valid);
+  \draw[flow arrow] (valid.west) -- node[flow edge label,above] {No} (retry.east);
+  \draw[flow arrow] (retry.north) |- (read.west);
+  \draw[flow arrow] (valid) -- node[flow edge label,right] {Yes} (generate);
+  \draw[flow arrow] (generate) -- (sort);
+  \draw[flow arrow] (sort) -- (analyse);
+  \draw[flow arrow] (analyse) -- (empty);
+  \draw[flow arrow] (empty.east) -- node[flow edge label,above] {Yes} (nomodes.west);
+  \draw[flow arrow] (empty) -- node[flow edge label,right] {No} (report);
+  \draw[flow arrow] (report) -- (menu);
+  \draw[flow arrow] (menu.east) -- node[flow edge label,above] {0 or EOF} (end.west);
+  \draw[flow path] (menu.south) -- (0,-11.21);
+  \foreach \option in {name,below,range,newf} {
+    \draw[flow arrow] (0,-11.21) -| (\option.north);
+    \draw[flow path] (\option.south) |- (0,-13.03);
+  }
+  \draw[flow arrow] (0,-13.03) -- (result.north);
+  \draw[flow arrow] (result.west) -- (-7.84,-13.79) |-
+    node[flow edge label,pos=.84,above] {Next search} (menu.west);
+\end{tikzpicture}%
+}
+
+\newcommand{\algorithmflowdiagram}{%
+\begin{tikzpicture}
+  \node[flow text,font=\small\bfseries] at (-4.02,0) {Merge sort};
+  \node[flow box,text width=4.05cm] (interval) at (-4.02,-0.80) {Take $[\mathrm{left},\mathrm{right})$};
+  \node[flow decision,minimum width=2.55cm] (base) at (-4.02,-1.94) {Fewer than 2?};
+  \node[flow stop,text width=1.10cm] (returnbase) at (-7.03,-1.94) {Return};
+  \node[flow box,text width=4.05cm] (recurse) at (-4.02,-3.11)
+    {Split at midpoint\\Sort each half};
+  \node[flow box,text width=4.05cm] (merge) at (-4.02,-4.33)
+    {Merge sorted halves\\Write into buffer};
+  \node[flow box,text width=4.05cm] (copyback) at (-4.02,-5.65)
+    {Copy buffer back};
+
+  \draw[flow arrow] (interval) -- (base);
+  \draw[flow arrow] (base.west) -- node[flow edge label,above] {Yes} (returnbase.east);
+  \draw[flow arrow] (base) -- node[flow edge label,right] {No} (recurse);
+  \draw[flow arrow] (recurse) -- (merge);
+  \draw[flow arrow] (merge) -- (copyback);
+
+  \node[flow text,font=\small\bfseries] at (4.02,0) {Binary cutoff bound};
+  \node[flow box,text width=3.95cm] (init) at (4.02,-0.80) {Set $[\mathrm{left},\mathrm{right})=[0,N)$};
+  \node[flow decision,minimum width=2.85cm] (test) at (4.02,-1.94) {$\mathrm{left}<\mathrm{right}$?};
+  \node[flow stop,text width=1.15cm] (returnbound) at (7.11,-1.94) {Return\\left};
+  \node[flow box,text width=3.95cm] (mid) at (4.02,-3.11)
+    {Check mid cutoff\\Apply the bound rule};
+  \node[flow decision,minimum width=3.38cm] (halve) at (4.02,-4.38) {Move left past mid?};
+  \node[flow box,text width=2.55cm] (left) at (2.39,-5.65) {$\mathrm{left}=\mathrm{mid}+1$};
+  \node[flow box,text width=2.55cm] (right) at (5.65,-5.65) {$\mathrm{right}=\mathrm{mid}$};
+  \draw[flow arrow] (init) -- (test);
+  \draw[flow arrow] (test.east) -- node[flow edge label,above] {No} (returnbound.west);
+  \draw[flow arrow] (test) -- node[flow edge label,right] {Yes} (mid);
+  \draw[flow arrow] (mid) -- (halve);
+  \draw[flow arrow] (halve.south) -- (4.02,-5.01) -| node[flow edge label,pos=.83,above] {Yes} (left.north);
+  \draw[flow arrow] (halve.south) -- (4.02,-5.01) -| node[flow edge label,pos=.83,above] {No} (right.north);
+  \draw[flow path] (right.south) |- (2.39,-6.38);
+  \draw[flow path] (left.south) -- (2.39,-6.38);
+  \draw[flow arrow] (2.39,-6.38) -- (0.15,-6.38) |- (test.west);
+\end{tikzpicture}%
+}

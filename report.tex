@@ -1,6 +1,5 @@
 % ============================================================================
 %  Rectangular Waveguide Mode Analyser -- Project Report
-%  Theme and structure modelled on the supplied reference report.
 %  Build: pdflatex report.tex (run twice to resolve cross-references)
 % ============================================================================
 \documentclass[11pt,a4paper]{article}
@@ -18,7 +17,7 @@
 \PassOptionsToPackage{table}{xcolor}
 \usepackage{eso-pic}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
 \AddToShipoutPictureBG{%
   \begin{tikzpicture}[remember picture,overlay]
     \draw[black, line width=0.4pt]
@@ -32,7 +31,7 @@
 
 % ------------------------------- Colours ------------------------------------
 \usepackage{xcolor}
-\definecolor{headorange}{RGB}{235,90,0}   % sampled from the reference report
+\definecolor{headorange}{RGB}{189,71,0}
 \definecolor{coverink}{RGB}{33,42,54}
 \definecolor{covermuted}{RGB}{75,85,98}
 \definecolor{coverrule}{RGB}{213,219,225}
@@ -41,6 +40,11 @@
 \definecolor{codekw}{RGB}{30,60,150}
 \definecolor{codecm}{RGB}{90,110,90}
 \definecolor{codestr}{RGB}{150,60,30}
+\definecolor{flowink}{HTML}{203146}
+\definecolor{flowblue}{HTML}{245B8D}
+\definecolor{flowteal}{HTML}{0A726D}
+\definecolor{floworange}{HTML}{A84A1C}
+\input{figures/flowcharts.tex}
 
 % ------------------------------- Headings -----------------------------------
 \usepackage{titlesec}
@@ -176,6 +180,18 @@ Manit Shukla   & 2024KUEC2023 \\
 \vspace{0.30cm}
 \end{titlepage}
 \arrayrulecolor{black}
+
+\section*{Project Overview}
+
+The C++17 analyser uses the dimensions of an air-filled rectangular waveguide
+to enumerate TE and TM modes, rank them by cutoff, and calculate propagation
+parameters at the chosen frequency. With the same mode-index limits, the
+WR-90 guide supports one mode at 10~GHz and three at 15~GHz. The
+$20 \times 20$~mm square guide supports six at 16~GHz, and its two
+lowest-cutoff modes begin propagating together.
+
+{\small\tableofcontents}
+\clearpage
 
 % ============================================================================
 \begin{center}
@@ -504,8 +520,9 @@ PROCEDURE LowerBound(list, target)                // binary search, O(log N)
     left <- 0;  right <- size of list
     WHILE left < right DO
         mid <- (left + right) / 2
-        IF list[mid].fc < target THEN left <- mid + 1
-        ELSE                          right <- mid
+        IF list[mid].fc < target AND NOT equal(list[mid].fc, target) THEN
+            left <- mid + 1
+        ELSE right <- mid
     RETURN left                                   // first index with fc >= target
 
 PROCEDURE ModesInRange(list, low, high)           // needs the SORTED list
@@ -520,19 +537,38 @@ to 0. The ``propagating modes at another frequency'' option runs
 never changed.
 
 % ============================================================================
-\Needspace{30\baselineskip}
-\section{Flowchart}
-
-Figure~\ref{fig:flow} shows the complete flow of the program, from input
-validation to the search menu.
+\subsection{Sort and cutoff-search flow}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.48\textwidth]{flowchart.png}
-\caption{Flowchart of the rectangular waveguide mode analyser.}
+\algorithmflowdiagram
+\caption{The half-open intervals used by merge sort and the binary cutoff bound.}
+\label{fig:algorithm-flow}
+\end{figure}
+
+The sort compares records by cutoff, family, $m$ and $n$. The binary search
+treats cutoffs within the frequency tolerance as equal. The lower bound skips
+smaller values, and the upper bound skips smaller or equal values.
+
+\clearpage
+\section{Program Flowchart}
+
+Figure~\ref{fig:flow} follows the console program from input through output and
+all four search options. The sorting and cutoff-search decisions are detailed
+in Figure~\ref{fig:algorithm-flow}.
+
+\begin{figure}[H]
+\centering
+\programflowdiagram
+\caption{Console program flow, including validation, ranking and the search loop.}
 \label{fig:flow}
 \end{figure}
 
+The generator prints the unsorted modes first. All later ranking and cutoff
+queries use the sorted list. Option~4 calculates new propagation values on a
+copy of the mode records. Invalid menu entries prompt again.
+
+\clearpage
 % ============================================================================
 \section{Time Complexity}
 
@@ -554,12 +590,13 @@ limits $(100,100)$ give $10\,200 + 10\,000 = 20\,200$ modes.
 \toprule
 \textbf{Part of the program} & \textbf{Complexity} \\
 \midrule
-Generate modes & $O(m_{\max} n_{\max}) = O(N)$ \\
+Generate modes & $O((m_{\max}+1)(n_{\max}+1)) = O(N+1)$ \\
 Merge sort & $\mathbf{O(N \log N)}$ (dominates the program) \\
 Analyse all modes & $O(N)$ \\
 Search by name (linear) & $O(N)$ \\
-Search by cutoff (binary) & $O(\log N)$ \\
+Find cutoff bounds and print $k$ matches & $O(\log N + k)$ \\
 Identical-cutoff scan & $O(N)$ \\
+Reanalyse at another frequency & $O(N)$ time and space \\
 \bottomrule
 \end{tabular}
 \caption{Time complexity of each part of the program.}
@@ -576,10 +613,10 @@ $\log_2 N$ levels, and every level merges all $N$ records once. The recurrence
 \end{equation}
 
 holds in the best, average and worst case, and merge sort needs $O(N)$ extra
-memory for the temporary buffer. For the largest case ($N = 20\,200$) this is
-about $20\,200 \times 14.3 \approx 290\,000$ comparisons, which runs instantly.
-Merge sort was chosen because its running time is guaranteed for every input, it
-is stable, and the ``split, sort, merge'' idea is easy to explain and verify.
+memory for the temporary buffer. At the largest input ($N = 20\,200$),
+$N\lceil\log_2 N\rceil=303\,000$ bounds the number of comparisons.
+Each cutoff query finds its boundaries in logarithmic time and then visits
+the $k$ matching records to print them.
 
 % ============================================================================
 \section{Source Code}
@@ -868,6 +905,89 @@ highest-$v_p$ / lowest-$v_g$ mode. This confirms the single-mode band of a
 standard guide, which is why the $a \approx 2b$ shape is used in practice.
 
 \clearpage
+\subsection{Cutoff rankings and operating-frequency sweep}
+
+At 15~GHz the WR-90 operating point lies between the TE$_{01}$ and
+TE$_{11}$/TM$_{11}$ cutoffs. At 16~GHz the square guide passes six modes.
+The four modes at 16.7589~GHz share a cutoff and enter together above it
+(Figure~\ref{fig:cutoff-ranks}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/cutoff_ranks.pdf}
+\caption{The ten lowest-cutoff modes for Configurations 1 and 2, in the order
+printed by the console program. Aligned markers indicate equal cutoffs.}
+\label{fig:cutoff-ranks}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/propagation_sweep.pdf}
+\caption{Propagating-mode counts as the operating frequency varies, using all
+24 enumerated modes for each guide. The dots mark the three test runs. A mode
+joins the count just above its cutoff.}
+\label{fig:propagation-sweep}
+\end{figure}
+
+The flat section of the WR-90 curve from 6.5571 GHz to 13.1143 GHz
+identifies its single-mode band, with only TE$_{10}$ propagating in the
+interior of that interval. The square guide jumps directly from zero to
+two modes at the first threshold because TE$_{01}$ and TE$_{10}$ share it.
+The sweep uses full-precision cutoff values computed from Eq.~\eqref{eq:fc}
+and checked against the program's printed cutoff table.
+
+\clearpage
+\subsection{Dispersion and wave impedance}
+
+Figure~\ref{fig:dispersion} plots Eqs.~\eqref{eq:beta},
+\eqref{eq:zte} and \eqref{eq:ztm} for selected modes. At 15~GHz,
+WR-90's TE$_{01}$ is closest to cutoff and has the smallest $\beta$,
+about $56.75~\mathrm{rad/m}$. In the square guide, TE$_{11}$ and
+TM$_{11}$ share $f_c=10.5993$~GHz and therefore share $\beta$, $v_p$ and
+$v_g$ at 16~GHz. Their impedances are different, at about
+$502.91~\Omega$ and $282.21~\Omega$, respectively.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/dispersion_and_impedance.pdf}
+\caption{Phase constant above cutoff for the three WR-90 modes at
+15~GHz (left) and square-guide TE and TM impedances on a logarithmic
+scale (right). Dots mark the test frequencies. The dotted horizontal line
+marks the free-space impedance $\eta$.}
+\label{fig:dispersion}
+\end{figure}
+
+\subsection{Console verification}
+
+The following runs exercise input, classification and search boundaries.
+All checks were made with the compiled C++17 console program.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.19}
+\begin{tabularx}{\linewidth}{@{}p{3.0cm}p{5.15cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Check} & \textbf{Input or action} & \textbf{Observed result} \\
+\midrule
+Invalid dimensions & Enter $a=10$ mm, $b=22$ mm, then valid WR-90 inputs &
+Rejected the first entry and accepted the correction. \\
+Zero index limits & Enter $m_{\max}=n_{\max}=0$ &
+Printed \emph{No valid modes} and exited. \\
+Exactly at cutoff & Use $a=14.9896229$ mm, $b=10$ mm, $f=10$ GHz and limits $1,0$ &
+TE$_{10}$ was marked At cutoff, with zero propagating modes. \\
+Search boundaries & Use $a=b=14.9896229$ mm, $f=15$ GHz and limits $1,1$.
+Query below $10$ GHz and in $[10,10]$ GHz &
+The strict search returned zero matches. The inclusive range returned both tied modes. \\
+Frequency change & Reanalyse WR-90 from 15 to 20 GHz, then look up TE$_{01}$ &
+The copy had eight propagating modes. The lookup still showed the 15~GHz values. \\
+\bottomrule
+\end{tabularx}
+\caption{Additional checks of the console program.}
+\label{tab:verification}
+\end{table}
+
+\clearpage
 \subsection{Search menu results}
 
 All four menu options were exercised on both waveguides
@@ -970,13 +1090,14 @@ Closest cutoff above $f$ (GHz) & 16.1451 & 16.7589 & 13.1143 \\
         the phase velocity grows, the group velocity shrinks, the TE impedance
         rises and the TM impedance falls; the mode with the highest cutoff among
         the propagating modes always has the highest $v_p$ and the lowest $v_g$.
-  \item A guide with $a = 2b$ has a wide \textbf{single-mode band} (here
-        6.5571 to 13.1143~GHz), which is why it is the standard shape for
-        practical use. A square guide has two dominant modes with the same
-        cutoff, so a single clean polarisation cannot be guaranteed.
+  \item The \textbf{WR-90} has a single-mode band between the TE$_{10}$ and
+        TE$_{20}$ cutoffs (6.5571 and 13.1143~GHz). In the square guide,
+        TE$_{01}$ and TE$_{10}$ share the lowest cutoff and start propagating
+        together.
   \item \textbf{Linear search} finds a mode by name in $O(N)$, and
         \textbf{binary search} on the sorted cutoffs answers the ``below a
-        frequency'' and ``within a range'' questions in $O(\log N)$. Because a
+        frequency'' and ``within a range'' questions in $O(\log N+k)$, where $k$ is
+        the number of printed matches. Because a
         copy of the list is re-analysed for a new frequency, the original
         results always stay intact.
 \end{enumerate}
