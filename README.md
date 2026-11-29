@@ -14,7 +14,7 @@ velocity, group velocity and the TE or TM wave impedance.
 | --- | --- |
 | `waveguide.cpp` | console version (C++17) |
 | `waveguide_gui.cpp` | Windows GUI version (Win32, no libraries) |
-| `report.tex`, `report.pdf` | practical file and its LaTeX source |
+| `report.tex`, `report.pdf` | project report and its LaTeX source |
 | `flowchart.png`, `flowchart.mmd` | flowchart of the program |
 | `plan.md` | notes the report was written from |
 | `runs/` | program output for the three test configurations |
@@ -98,5 +98,5 @@ pdflatex report.tex
 pdflatex report.tex
 ```
 
-The second run resolves cross-references. The title page and the Team
-Contributions table are defined in the `titlepage` environment in `report.tex`.
+The second run resolves cross-references. The title page and team roster
+are defined in the `titlepage` environment in `report.tex`.

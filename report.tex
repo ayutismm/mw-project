@@ -1,5 +1,5 @@
 % ============================================================================
-%  Rectangular Waveguide Mode Analyser -- Practical File
+%  Rectangular Waveguide Mode Analyser -- Project Report
 %  Theme and structure modelled on the supplied reference report.
 %  Build: pdflatex report.tex (run twice to resolve cross-references)
 % ============================================================================
@@ -122,10 +122,6 @@
 \setlength{\emergencystretch}{2em}
 \raggedbottom
 
-\newcommand{\teammember}[2]{%
-  \textbf{#1}\newline\textcolor{covermuted}{\small #2}%
-}
-
 \begin{document}
 
 % ============================================================================
@@ -150,37 +146,27 @@
  Rectangular Waveguide\\
  Mode Analyser in C++\par}
 \vspace{0.30cm}
-{\large Practical File\par}
+{\large Project Report\par}
 \vspace{0.35cm}
 {\color{covermuted} Cutoff frequencies, propagation parameters,\\
  merge-sort ranking and mode searches\par}
 
 \vspace{1.30cm}
-\begin{minipage}{0.92\textwidth}
+\begin{minipage}{0.72\textwidth}
 \raggedright
-{\large\bfseries Team Contributions\par}
+{\large\bfseries Submitted by\par}
 \vspace{0.24cm}
 \arrayrulecolor{coverrule}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.65cm}%
-  @{\hspace{0.45cm}}>{\raggedright\arraybackslash}X@{}}
+\renewcommand{\arraystretch}{1.30}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X l@{}}
 \toprule
-\textbf{Team member} & \textbf{Contribution} \\
+\textbf{Name} & \textbf{Roll number} \\
 \midrule
-\teammember{Ayush Singh}{2024KUEC2041}
- & Managed the GitHub repository, designed the initial source code structure, and
-   implemented the Win32 GUI. \\
-\addlinespace[5pt]
-\teammember{Tanish Jain}{2024KUEC2022}
- & Wrote the theory section, created the flowchart in draw.io, prepared and debugged the \LaTeX{} report, and analysed time complexity. \\
-\addlinespace[5pt]
-\teammember{Aditya Paliwal}{2024KUEC2004}
- & Debugged the source code and implemented merge sort and mode analysis. \\
-\addlinespace[5pt]
-\teammember{Aryan Sachan}{2024KUEC2014}
- & Implemented dominant-mode identification, first-five-mode reporting, identical-cutoff grouping, and mode searches. \\
-\addlinespace[5pt]
-\teammember{Manit Shukla}{2024KUEC2023}
- & Analysed the results and observations and drafted the system architecture and parameters sections. \\
+Ayush Singh    & 2024KUEC2041 \\
+Tanish Jain    & 2024KUEC2022 \\
+Aditya Paliwal & 2024KUEC2004 \\
+Aryan Sachan   & 2024KUEC2014 \\
+Manit Shukla   & 2024KUEC2023 \\
 \bottomrule
 \end{tabularx}
 \end{minipage}
@@ -994,5 +980,28 @@ Closest cutoff above $f$ (GHz) & 16.1451 & 16.7589 & 13.1143 \\
         copy of the list is re-analysed for a new frequency, the original
         results always stay intact.
 \end{enumerate}
+
+\clearpage
+\appendix
+\section{Win32 Graphical User Interface}
+
+The Windows interface in \texttt{waveguide\_gui.cpp} accepts the guide dimensions
+$a$ and $b$, the operating frequency $f$, and the mode-index limits. The
+\textbf{Analyse} button fills the table with modes ordered by cutoff frequency
+and displays the propagation parameters for each propagating mode.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{screenshots/waveguide_gui_config1.png}
+\caption{Win32 application running Configuration 1 under Wine. The table shows
+the calculated cutoffs and the summary shows that 3 of 24 modes propagate at
+15~GHz.}
+\label{fig:win32-gui}
+\end{figure}
+
+In Figure~\ref{fig:win32-gui}, the guide measures $22.86 \times 10.16$~mm
+and both mode-index limits are set to 3. The GUI identifies TE$_{10}$ as the
+dominant mode and TE$_{01}$ as the propagating mode with the highest phase
+velocity and lowest group velocity.
 
 \end{document}
