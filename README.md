@@ -14,11 +14,7 @@ velocity, group velocity and the TE or TM wave impedance.
 | --- | --- |
 | `waveguide.cpp` | console version (C++17) |
 | `waveguide_gui.cpp` | Windows GUI version (Win32, no libraries) |
-| `report.tex`, `report.pdf` | project report and its LaTeX source |
-| `figures/` | TikZ flowcharts, vector plots, and the plot-generation script |
 | `runs/` | program output for the three test configurations |
-| `screenshots/` | terminal captures used in the report |
-| `logo.png` | logo used on the report title page |
 
 ## Console version
 
@@ -90,25 +86,3 @@ and 3 of the 24 modes propagate at 15 GHz. The mode closest to cutoff, TE01,
 has the highest phase velocity and the lowest group velocity. Full output is in
 `runs/config1_raw.txt`; the same guide at 10 GHz is in `runs/config3_raw.txt`
 and the square guide (20 x 20 mm at 16 GHz) in `runs/config2_raw.txt`.
-
-## Rebuilding the report
-
-```
-pdflatex report.tex
-pdflatex report.tex
-```
-
-The second run resolves cross-references. The title page and team roster
-are defined in the `titlepage` environment in `report.tex`.
-
-The report includes the generated PDF plots. To regenerate them after building
-the console version, run the following command with NumPy and Matplotlib
-installed.
-
-```sh
-python3 figures/generate_plots.py ./waveguide
-```
-
-The script runs the three report configurations, checks the console's cutoff
-tables against the waveguide equation, and writes the three PDFs under
-`figures/`.
