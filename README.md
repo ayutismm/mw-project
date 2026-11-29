@@ -98,6 +98,5 @@ pdflatex report.tex
 pdflatex report.tex
 ```
 
-The second run is needed for the cross-references. The title page details are
-set with the `\studentname`, `\studentroll`, `\studentbranch`, `\studentsem`,
-`\studentbatch` and `\studenttool` commands near the top of `report.tex`.
+The second run resolves cross-references. The title page and the Team
+Contributions table are defined in the `titlepage` environment in `report.tex`.

@@ -1,19 +1,21 @@
 % ============================================================================
 %  Rectangular Waveguide Mode Analyser -- Practical File
 %  Theme and structure modelled on the supplied reference report.
-%  Build:  pdflatex report.tex   (run twice for the table of contents)
+%  Build: pdflatex report.tex (run twice to resolve cross-references)
 % ============================================================================
 \documentclass[11pt,a4paper]{article}
 
 % ------------------------------- Fonts --------------------------------------
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{XCharter}                 % Charter text, Computer Modern math
+\usepackage{charter}                  % Charter text, Computer Modern math
+\usepackage{courier}                  % Scalable monospaced font for inline code
 
 % ------------------------------ Page layout ---------------------------------
-\usepackage[a4paper,left=2.35cm,right=2.35cm,top=2.1cm,bottom=2.0cm]{geometry}
+\usepackage[a4paper,left=2.35cm,right=2.35cm,top=2.1cm,bottom=2.0cm,footskip=19pt]{geometry}
 
 % Thin frame around every page, as in the reference file
+\PassOptionsToPackage{table}{xcolor}
 \usepackage{eso-pic}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
@@ -31,6 +33,9 @@
 % ------------------------------- Colours ------------------------------------
 \usepackage{xcolor}
 \definecolor{headorange}{RGB}{235,90,0}   % sampled from the reference report
+\definecolor{coverink}{RGB}{33,42,54}
+\definecolor{covermuted}{RGB}{75,85,98}
+\definecolor{coverrule}{RGB}{213,219,225}
 \definecolor{rulegray}{RGB}{150,150,150}
 \definecolor{codebg}{RGB}{248,248,248}
 \definecolor{codekw}{RGB}{30,60,150}
@@ -57,20 +62,31 @@
 \captionsetup{font=small,labelfont=bf,justification=centering,skip=5pt}
 \captionsetup[table]{position=below}
 \usepackage{float}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
 \usepackage{needspace}
 \usepackage{listings}
-\usepackage[hidelinks]{hyperref}
+\usepackage[hidelinks,pdfpagelabels,plainpages=false]{hyperref}
+\hypersetup{
+  pdftitle={Rectangular Waveguide Mode Analyser in C++},
+  pdfauthor={Ayush Singh, Tanish Jain, Aditya Paliwal, Aryan Sachan, Manit Shukla},
+  pdfsubject={ECT 307 Microwave Engineering programming project report}
+}
+\input{glyphtounicode}
+\pdfgentounicode=1
 
 % ---------------------------- Code listings ---------------------------------
 \lstdefinestyle{cpp}{
   language=C++,
-  basicstyle=\ttfamily\scriptsize,
+  basicstyle=\ttfamily\fontsize{7.6}{9.5}\selectfont,
   keywordstyle=\color{codekw}\bfseries,
   commentstyle=\color{codecm}\itshape,
   stringstyle=\color{codestr},
   numbers=left,
   numberstyle=\tiny\color{rulegray},
   numbersep=6pt,
+  xleftmargin=22pt,
+  xrightmargin=5pt,
+  framexleftmargin=17pt,
   backgroundcolor=\color{codebg},
   frame=single,
   rulecolor=\color{rulegray},
@@ -79,15 +95,20 @@
   columns=fullflexible,
   keepspaces=true,
   showstringspaces=false,
+  upquote=true,
   tabsize=4,
   captionpos=b
 }
 \lstdefinestyle{pseudo}{
-  basicstyle=\ttfamily\small,
+  basicstyle=\ttfamily\fontsize{8.6}{11}\selectfont,
+  aboveskip=5pt,
+  belowskip=5pt,
   backgroundcolor=\color{codebg},
   frame=single,
   rulecolor=\color{rulegray},
   framesep=5pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
   breaklines=true,
   columns=fullflexible,
   keepspaces=true,
@@ -96,18 +117,14 @@
 }
 \renewcommand{\lstlistingname}{Listing}
 
-% ------------------------- Title page details -------------------------------
-% Change these five lines if the student details differ.
-\newcommand{\studentname}{Ayush Singh}
-\newcommand{\studentroll}{2024KUEC2041}
-\newcommand{\studentbranch}{ECE}
-\newcommand{\studentsem}{V}
-\newcommand{\studentbatch}{C2}
-\newcommand{\studenttool}{C++17 / g++ / VS Code}
-
 \setlength{\parindent}{1.2em}
 \setlength{\parskip}{0pt}
 \setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\teammember}[2]{%
+  \textbf{#1}\newline\textcolor{covermuted}{\small #2}%
+}
 
 \begin{document}
 
@@ -115,32 +132,63 @@
 %  TITLE PAGE
 % ============================================================================
 \begin{titlepage}
+\thispagestyle{empty}
 \centering
-\vspace*{0.2cm}
+\color{coverink}
+\vspace*{0.12cm}
 
-\includegraphics[width=3.0cm]{logo.png}\\[0.5cm]
-{\bfseries\large Indian Institute of Information Technology, Kota}\\[1.5cm]
+\includegraphics[width=2.65cm]{logo.png}\par
+\vspace{0.40cm}
+{\bfseries\large Indian Institute of Information Technology, Kota\par}
+\vspace{0.18cm}
+{\small Electronics and Communication Engineering \enspace\textbullet\enspace Semester V\par}
 
-{\color{headorange}\bfseries\fontsize{30}{34}\selectfont Practical File}\\[1.6cm]
+\vspace{1.20cm}
+{\color{headorange}\bfseries ECT 307 \enspace\textbullet\enspace Microwave Engineering\par}
+\vspace{0.38cm}
+{\bfseries\fontsize{27}{31}\selectfont
+ Rectangular Waveguide\\
+ Mode Analyser in C++\par}
+\vspace{0.30cm}
+{\large Practical File\par}
+\vspace{0.35cm}
+{\color{covermuted} Cutoff frequencies, propagation parameters,\\
+ merge-sort ranking and mode searches\par}
 
-{\bfseries\Large Rectangular Waveguide Mode Analyser in C\kern-0.07em+\kern-0.07em+}\\[0.45cm]
-
-{\normalsize Cutoff Frequency Generation, Merge-Sort Ranking, Propagation\\
-Parameters, and Linear/Binary Search\par}
-
-\vspace{1.5cm}
-
-\begin{tabular}{@{}l@{\hspace{1.4cm}}l@{}}
-\textbf{Name}      & \studentname   \\[3pt]
-\textbf{Roll No.}  & \studentroll   \\[3pt]
-\textbf{Branch}    & \studentbranch \\[3pt]
-\textbf{Semester}  & \studentsem    \\[3pt]
-\textbf{Batch}     & \studentbatch  \\[3pt]
-\textbf{Tool Used} & \studenttool   \\
-\end{tabular}
+\vspace{1.30cm}
+\begin{minipage}{0.92\textwidth}
+\raggedright
+{\large\bfseries Team Contributions\par}
+\vspace{0.24cm}
+\arrayrulecolor{coverrule}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.65cm}%
+  @{\hspace{0.45cm}}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Team member} & \textbf{Contribution} \\
+\midrule
+\teammember{Ayush Singh}{2024KUEC2041}
+ & Managed the GitHub repository and designed the initial source code structure. \\
+\addlinespace[5pt]
+\teammember{Tanish Jain}{2024KUEC2022}
+ & Wrote the theory section, created the flowchart in draw.io, prepared and debugged the \LaTeX{} report, and analysed time complexity. \\
+\addlinespace[5pt]
+\teammember{Aditya Paliwal}{2024KUEC2004}
+ & Debugged the source code and implemented merge sort and mode analysis. \\
+\addlinespace[5pt]
+\teammember{Aryan Sachan}{2024KUEC2014}
+ & Implemented dominant-mode identification, first-five-mode reporting, identical-cutoff grouping, and mode searches. \\
+\addlinespace[5pt]
+\teammember{Manit Shukla}{2024KUEC2023}
+ & Analysed the results and observations and drafted the system architecture and parameters sections. \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
 
 \vfill
+{\small\color{covermuted} \textbf{Tools} \enspace C++17 \enspace\textbullet\enspace g++ \enspace\textbullet\enspace VS Code\par}
+\vspace{0.30cm}
 \end{titlepage}
+\arrayrulecolor{black}
 
 % ============================================================================
 \begin{center}
@@ -220,6 +268,7 @@ $f > f_c$ & Propagating & the wave travels along the guide \\
 \label{tab:status}
 \end{table}
 
+\Needspace{7\baselineskip}
 \subsection{Propagation parameters}
 
 For a propagating mode one helper number $s$ is computed first:
@@ -231,13 +280,16 @@ For a propagating mode one helper number $s$ is computed first:
 
 Everything else follows from $s$:
 
+\begingroup
+\setlength{\jot}{1pt}
 \begin{align}
-  \beta &= \frac{2\pi f}{c}\,s \quad \text{(rad/m)} &&\text{phase constant}\label{eq:beta}\\[2pt]
-  v_p   &= \frac{c}{s} \quad \text{(m/s)} &&\text{phase velocity}\label{eq:vp}\\[2pt]
-  v_g   &= c\,s \quad \text{(m/s)} &&\text{group velocity}\label{eq:vg}\\[2pt]
-  Z_{\mathrm{TE}} &= \frac{\eta}{s} \quad (\Omega) &&\text{TE wave impedance}\label{eq:zte}\\[2pt]
+  \beta &= \frac{2\pi f}{c}\,s \quad \text{(rad/m)} &&\text{phase constant}\label{eq:beta}\\
+  v_p   &= \frac{c}{s} \quad \text{(m/s)} &&\text{phase velocity}\label{eq:vp}\\
+  v_g   &= c\,s \quad \text{(m/s)} &&\text{group velocity}\label{eq:vg}\\
+  Z_{\mathrm{TE}} &= \frac{\eta}{s} \quad (\Omega) &&\text{TE wave impedance}\label{eq:zte}\\
   Z_{\mathrm{TM}} &= \eta\,s \quad (\Omega) &&\text{TM wave impedance}\label{eq:ztm}
 \end{align}
+\endgroup
 
 with the free-space impedance $\eta = 376.730313~\Omega$. Because
 $v_p = c/s$ and $v_g = c\,s$, every propagating mode satisfies
@@ -261,7 +313,7 @@ in four blocks, and the search menu runs on the same sorted list.
 \centering
 \begin{tikzpicture}[
   box/.style={draw=black!55, rounded corners=2pt, align=center,
-              font=\scriptsize, minimum height=1.05cm, inner sep=3pt,
+              font=\scriptsize, minimum height=0.89cm, inner sep=3pt,
               fill=black!4, text width=3.0cm},
   arr/.style={-{Stealth[length=2mm]}, draw=black!65}
 ]
@@ -269,7 +321,7 @@ in four blocks, and the search menu runs on the same sorted list.
 \node[box, right=0.55cm of in]  (gen) {Generate modes\\ TE and TM, Eq.~\eqref{eq:fc}};
 \node[box, right=0.55cm of gen] (sort){Merge sort\\ by $f_c$, $O(N\log N)$};
 \node[box, right=0.55cm of sort](ana) {Analyse at $f$\\ $\beta, v_p, v_g, Z$};
-\node[box, below=0.75cm of ana]  (out) {Print tables\\ A, B, C};
+\node[box, below=0.56cm of ana]  (out) {Print tables\\ A, B, C};
 \node[box, left=0.55cm of out]  (menu){Search menu\\ options 1--4};
 \node[box, left=0.55cm of menu] (res) {Result\\ printed};
 \draw[arr] (in) -- (gen);
@@ -278,13 +330,14 @@ in four blocks, and the search menu runs on the same sorted list.
 \draw[arr] (ana) -- (out);
 \draw[arr] (out) -- (menu);
 \draw[arr] (menu) -- (res);
-\draw[arr] (res.north) -- ++(0,0.35) -| (menu.south);
+\draw[arr] (res.south) -- ++(0,-0.31) -| (menu.south);
 \end{tikzpicture}
 \caption{Step-by-step block diagram of the rectangular waveguide mode analyser.}
 \label{fig:arch}
 \end{figure}
 
 % ============================================================================
+\Needspace{12\baselineskip}
 \section{System Parameters}
 
 The parameters configured in the program are summarised in
@@ -293,6 +346,7 @@ Table~\ref{tab:params}.
 \begin{table}[H]
 \centering
 \small
+\renewcommand{\arraystretch}{0.94}
 \begin{tabular}{@{}llll@{}}
 \toprule
 \textbf{Parameter} & \textbf{Symbol} & \textbf{Value} & \textbf{Simple meaning} \\
@@ -434,6 +488,7 @@ PROCEDURE Analyse(mode, f)
 END PROCEDURE
 \end{lstlisting}
 
+\Needspace{11\baselineskip}
 \subsection{Dominant mode, first five, identical cutoffs}
 
 \begin{lstlisting}[style=pseudo, caption={Ranking information taken from the sorted list.}, label={lst:rank}]
@@ -449,6 +504,7 @@ makes $s$ smaller, so $v_p = c/s$ grows and $v_g = c\,s$ shrinks. The mode with
 the highest cutoff among the propagating modes therefore has the highest phase
 velocity and the lowest group velocity.
 
+\Needspace{23\baselineskip}
 \subsection{Searching}
 
 \begin{lstlisting}[style=pseudo, caption={Linear search by name and binary search on the sorted cutoffs.}, label={lst:search}]
@@ -477,6 +533,7 @@ to 0. The ``propagating modes at another frequency'' option runs
 never changed.
 
 % ============================================================================
+\Needspace{30\baselineskip}
 \section{Flowchart}
 
 Figure~\ref{fig:flow} shows the complete flow of the program, from input
@@ -484,7 +541,7 @@ validation to the search menu.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.53\textwidth]{flowchart.png}
+\includegraphics[width=0.48\textwidth]{flowchart.png}
 \caption{Flowchart of the rectangular waveguide mode analyser.}
 \label{fig:flow}
 \end{figure}
@@ -543,18 +600,20 @@ is stable, and the ``split, sort, merge'' idea is easy to explain and verify.
 The complete program is given in Listing~\ref{lst:source}. It is a single C++17
 file with no external libraries; it compiles with
 
-\begin{lstlisting}[style=pseudo, basicstyle=\ttfamily\small, frame=none, backgroundcolor=\color{white}]
+\begin{lstlisting}[style=pseudo, basicstyle=\ttfamily\fontsize{8.6}{11}\selectfont, frame=none, backgroundcolor=\color{white}]
 g++ -std=c++17 -Wall -Wextra -O2 waveguide.cpp -o waveguide
 ./waveguide
 \end{lstlisting}
 
 The five inputs are typed on one line, separated by spaces.
 
+\clearpage
 \lstinputlisting[style=cpp,
   caption={Complete C++17 source code of the rectangular waveguide mode analyser (\texttt{waveguide.cpp}).},
   label={lst:source}]{waveguide.cpp}
 
 % ============================================================================
+\clearpage
 \section{Results and Observations}
 
 The program was run for three different waveguides. Green text in the
@@ -585,10 +644,37 @@ prints them before sorting (Figure~\ref{fig:c1gen}).
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.72\textwidth]{screenshots/config1_1_input_and_generated_modes.png}
+\begin{minipage}[t]{0.425\linewidth}
+\vspace{0pt}
+\centering
+\includegraphics[width=\linewidth]{screenshots/config1_1_input_and_generated_modes.png}
 \caption{Config 1: input values and the list of generated modes before sorting.}
 \label{fig:c1gen}
+\par\vspace{9pt}
+\raggedright\small
+The ranking block reports:
+
+\begin{itemize}
+  \item \textbf{Dominant mode:} TE$_{10}$, $f_c = 6.5571$~GHz.
+  \item \textbf{First five modes:} TE$_{10}$, TE$_{20}$, TE$_{01}$, TE$_{11}$,
+        TM$_{11}$.
+  \item \textbf{Identical cutoffs:} nine TE/TM pairs share a cutoff exactly
+        (Table~\ref{tab:c1ident}).
+\end{itemize}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.555\linewidth}
+\vspace{0pt}
+\centering
+\includegraphics[width=\linewidth]{screenshots/config1_2_sorted_table_and_ranking.png}
+\caption{Config 1: sorted cutoff table with the dominant mode, the first five
+modes and the groups of identical cutoffs.}
+\label{fig:c1sort}
+\end{minipage}
 \end{figure}
+
+\clearpage
+\subsubsection*{Configuration 1: sorted modes and propagation}
 
 After merge sort the modes appear in increasing order of cutoff, each with its
 status at 15~GHz (Table~\ref{tab:c1modes} and Figure~\ref{fig:c1sort}).
@@ -619,16 +705,6 @@ $f = 15$~GHz.}
 \label{tab:c1modes}
 \end{table}
 
-The ranking block reports:
-
-\begin{itemize}
-  \item \textbf{Dominant mode:} TE$_{10}$, $f_c = 6.5571$~GHz.
-  \item \textbf{First five modes:} TE$_{10}$, TE$_{20}$, TE$_{01}$, TE$_{11}$,
-        TM$_{11}$.
-  \item \textbf{Identical cutoffs:} nine TE/TM pairs share a cutoff exactly
-        (Table~\ref{tab:c1ident}).
-\end{itemize}
-
 \begin{table}[H]
 \centering
 \small
@@ -646,14 +722,6 @@ TE$_{22}$, TM$_{22}$ & 32.2902 &                      &         \\
 \caption{Config 1: modes whose cutoffs are identical, as reported by the program.}
 \label{tab:c1ident}
 \end{table}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.55\textwidth]{screenshots/config1_2_sorted_table_and_ranking.png}
-\caption{Config 1: sorted cutoff table with the dominant mode, the first five
-modes and the groups of identical cutoffs.}
-\label{fig:c1sort}
-\end{figure}
 
 Only three modes propagate at 15~GHz (Table~\ref{tab:c1prop} and
 Figure~\ref{fig:c1prop}). The remaining 21 are evanescent.
@@ -690,6 +758,7 @@ Checking Eq.~\eqref{eq:check} for TE$_{10}$:
 $v_p v_g = 3.3333 \times 2.6963 \times 10^{16} \approx 8.988 \times 10^{16}
 = c^2$.
 
+\clearpage
 \subsection{Configuration 2: square guide at 16 GHz}
 
 \textbf{Input:} $a = b = 20$~mm, $f = 16$~GHz, $m_{\max} = n_{\max} = 3$,
@@ -697,6 +766,32 @@ again 24 modes. The sorted table (Table~\ref{tab:c2modes},
 Figures~\ref{fig:c2gen} and~\ref{fig:c2sort}) shows a different structure: with
 $a = b$ the guide can no longer tell $m$ from $n$, so TE$_{01}$ and TE$_{10}$ now
 share the lowest cutoff.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.425\linewidth}
+\vspace{0pt}
+\centering
+\includegraphics[width=\linewidth]{screenshots/config2_1_input_and_generated_modes.png}
+\caption{Config 2: input values and the generated modes for the square guide.}
+\label{fig:c2gen}
+\par\vspace{9pt}
+\raggedright\small
+The ranking block reports TE$_{01}$ \emph{and} TE$_{10}$ as dominant modes
+(7.4948~GHz), first five TE$_{01}$, TE$_{10}$, TE$_{11}$, TM$_{11}$, TE$_{02}$,
+and several four-member groups such as TE$_{12}$, TE$_{21}$, TM$_{12}$,
+TM$_{21}$ at 16.7589~GHz.
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.555\linewidth}
+\vspace{0pt}
+\centering
+\includegraphics[width=\linewidth]{screenshots/config2_2_sorted_table_and_ranking.png}
+\caption{Config 2: sorted table, the two dominant modes and the degenerate
+groups of the square guide.}
+\label{fig:c2sort}
+\end{minipage}
+\end{figure}
 
 \begin{table}[H]
 \centering
@@ -724,25 +819,10 @@ with their status at $f = 16$~GHz.}
 \label{tab:c2modes}
 \end{table}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.72\textwidth]{screenshots/config2_1_input_and_generated_modes.png}
-\caption{Config 2: input values and the generated modes for the square guide.}
-\label{fig:c2gen}
-\end{figure}
+\clearpage
+\subsubsection*{Configuration 2: propagation at 16 GHz}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.55\textwidth]{screenshots/config2_2_sorted_table_and_ranking.png}
-\caption{Config 2: sorted table, the two dominant modes and the degenerate
-groups of the square guide.}
-\label{fig:c2sort}
-\end{figure}
-
-The ranking block reports TE$_{01}$ \emph{and} TE$_{10}$ as dominant modes
-(7.4948~GHz), first five TE$_{01}$, TE$_{10}$, TE$_{11}$, TM$_{11}$, TE$_{02}$,
-and several four-member groups such as TE$_{12}$, TE$_{21}$, TM$_{12}$,
-TM$_{21}$ at 16.7589~GHz. Six modes propagate at 16~GHz
+Six modes propagate at 16~GHz
 (Table~\ref{tab:c2prop}, Figure~\ref{fig:c2prop}).
 
 \begin{table}[H]
@@ -800,35 +880,43 @@ The program prints \textbf{1 of 24} propagating modes and names TE$_{10}$ as the
 highest-$v_p$ / lowest-$v_g$ mode. This confirms the single-mode band of a
 standard guide, which is why the $a \approx 2b$ shape is used in practice.
 
-\needspace{14\baselineskip}
+\clearpage
 \subsection{Search menu results}
 
 All four menu options were exercised on both waveguides
-(Figures~\ref{fig:c1search} and~\ref{fig:c2search}).
+(Figures~\ref{fig:c1search}--\ref{fig:c2search}).
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.66\textwidth]{screenshots/config1_4_search_menu_part1.png}
+\begin{minipage}[t]{0.485\linewidth}
+\vspace{0pt}
+\centering
+\includegraphics[width=\linewidth]{screenshots/config1_4_search_menu_part1.png}
 \caption{Config 1: search by name --- TE$_{01}$ is found and its propagation row
 is printed; TM$_{11}$ is found but is evanescent.}
 \label{fig:c1search}
-\end{figure}
-
-\begin{figure}[H]
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.485\linewidth}
+\vspace{0pt}
 \centering
-\includegraphics[width=0.66\textwidth]{screenshots/config1_6_search_menu_part3.png}
-\caption{Config 1: cutoff inside the range 10--20~GHz, and the propagating modes
-at a new frequency of 20~GHz (8 modes instead of 3).}
+\includegraphics[width=\linewidth]{screenshots/config1_6_search_menu_part3.png}
+\caption{Config 1: eight modes propagate at the new operating frequency of
+20~GHz.}
 \label{fig:c1search2}
+\end{minipage}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.60\textwidth]{screenshots/config2_5_search_menu_part2.png}
-\caption{Config 2: propagating modes at 10~GHz for the square guide
-(2 modes).}
+\caption{Config 2: modes with cutoffs in the 14--18~GHz range and the two
+modes that propagate at 10~GHz.}
 \label{fig:c2search}
 \end{figure}
+
+\clearpage
+\subsubsection*{Search results by option}
 
 \begin{itemize}
   \item \textbf{Find by name (linear search).} ``TE01'' returns its row and its
@@ -848,6 +936,7 @@ at a new frequency of 20~GHz (8 modes instead of 3).}
         analysed.
 \end{itemize}
 
+\Needspace{16\baselineskip}
 \subsection{Summary of all three configurations}
 
 \begin{table}[H]
