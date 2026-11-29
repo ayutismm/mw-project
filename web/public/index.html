@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Calculate TE and TM cutoff frequencies and propagation parameters for an air-filled rectangular waveguide.">
+  <meta name="theme-color" content="#102440">
+  <title>Rectangular Waveguide Analyser · ECT 307</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap branding">
+      <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <span>ECT 307 <small>Microwave Engineering</small></span>
+      <span class="college">IIIT Kota</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Rectangular Waveguide Analyser</h1>
+      <p>Calculate cutoff frequencies and propagation for TE and TM modes in an air-filled guide.</p>
+    </div>
+
+    <section class="panel configuration" aria-labelledby="config-title">
+      <div class="heading">
+        <h2 id="config-title">Waveguide configuration</h2>
+        <span id="save-state" class="hint" role="status"></span>
+      </div>
+      <div class="presets" aria-label="Example configurations">
+        <button type="button" data-preset="wr10">WR-90 · 10 GHz</button>
+        <button type="button" data-preset="wr15">WR-90 · 15 GHz</button>
+        <button type="button" data-preset="square">Square · 16 GHz</button>
+      </div>
+      <form id="configuration">
+        <div class="fields">
+          <label>Broad side <i>a</i> <span>(mm)</span><input name="a" type="number" step="any" value="22.86" required></label>
+          <label>Narrow side <i>b</i> <span>(mm)</span><input name="b" type="number" step="any" value="10.16" required></label>
+          <label>Operating <i>f</i> <span>(GHz)</span><input name="f" type="number" step="any" value="10" required></label>
+          <label>Max <i>m</i><input name="m" type="number" min="0" max="100" step="1" value="3" required></label>
+          <label>Max <i>n</i><input name="n" type="number" min="0" max="100" step="1" value="3" required></label>
+          <button class="primary" type="submit">Analyse</button>
+        </div>
+        <p class="error" role="alert" id="config-error" hidden></p>
+      </form>
+    </section>
+
+    <section class="metrics" aria-label="Analysis summary" aria-live="polite">
+      <article><h2>Modes generated</h2><strong id="total-value"></strong><p id="total-detail"></p></article>
+      <article><h2>Propagating</h2><strong id="prop-value"></strong><p id="prop-detail"></p></article>
+      <article><h2>Dominant mode</h2><strong id="dom-value"></strong><p id="dom-detail"></p></article>
+      <article><h2>Highest <i>v</i><sub>p</sub> / lowest <i>v</i><sub>g</sub></h2><strong id="extreme-value"></strong><p id="extreme-detail"></p></article>
+    </section>
+
+    <section class="panel results" aria-labelledby="results-title">
+      <div class="heading">
+        <div><h2 id="results-title">Mode results</h2><p id="first-five" class="hint"></p></div>
+        <label class="view-label">View <select id="view"><option value="all">All modes</option><option value="propagating">Propagating modes</option><option value="groups">Cutoff groups</option></select></label>
+      </div>
+      <form id="search" class="search">
+        <div class="search-fields">
+          <label>Search by<select id="method" name="method">
+            <option value="name">Mode name</option><option value="below">Cutoff below frequency</option>
+            <option value="range">Cutoff in range</option><option value="frequency">Propagating at another frequency</option>
+          </select></label>
+          <label id="query-label"><span id="query-text">Mode name</span><input id="query" name="query" type="text" placeholder="e.g. TE10" required></label>
+          <label id="high-label" hidden>Upper limit (GHz)<input name="high" type="number" step="any" disabled></label>
+          <button class="primary" type="submit">Search</button>
+          <button id="clear-search" type="button" hidden>Clear search</button>
+        </div>
+        <p class="error" role="alert" id="search-error" hidden></p>
+      </form>
+      <p id="view-description" class="hint description" role="status"></p>
+      <div class="table-scroll" tabindex="0" aria-label="Scrollable results table">
+        <table><thead id="table-head"></thead><tbody id="table-body"></tbody></table>
+      </div>
+      <div class="paging">
+        <span class="hint" id="page-label"></span>
+        <div>
+          <button id="prev" type="button">Previous</button>
+          <button id="next" type="button">Next</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap foot">Rectangular waveguide with perfectly conducting walls <span>·</span> <a href="https://github.com/ayutismm/mw-project">Project source</a></footer>
+</body>
+</html>
