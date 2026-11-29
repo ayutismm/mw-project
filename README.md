@@ -16,8 +16,6 @@ velocity, group velocity and the TE or TM wave impedance.
 | `waveguide_gui.cpp` | Windows GUI version (Win32, no libraries) |
 | `report.tex`, `report.pdf` | project report and its LaTeX source |
 | `figures/` | TikZ flowcharts, vector plots, and the plot-generation script |
-| `flowchart.png`, `flowchart.mmd` | original program flowchart assets |
-| `plan.md` | notes the report was written from |
 | `runs/` | program output for the three test configurations |
 | `screenshots/` | terminal captures used in the report |
 | `logo.png` | logo used on the report title page |
